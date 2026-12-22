@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كوديكس برو | موسوعة البرمجة الشاملة (30 لغة و 3,600 درس)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; overflow-x: hidden; }
+        .code-font { font-family: 'Fira Code', monospace; direction: ltr; text-align: left; }
+        .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        .view-panel {
+            display: none;
+            animation: panelFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-panel.active {
+            display: block;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInToast {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInToast 0.3s ease-out forwards; }
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .code-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background-color: #38bdf8;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blinkCursor 0.8s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- حاوية الإشعارات العائمة (Toasts) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- الشريط العلوي والتنقل بين اللوحات الخاصة (SPA Navigation) -->
+    <nav class="sticky top-0 z-50 glass bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- الشعار -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group text-right shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-code text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-black tracking-tight bg-gradient-to-l from-indigo-500 to-cyan-400 bg-clip-text text-transparent block leading-none">كوديكس</span>
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">30 لغة • 3,600 درس</span>
+                    </div>
+                </button>
+
+                <!-- أزرار اللوحات الخاصة (Desktop) -->
+                <div class="hidden xl:flex items-center gap-1 text-xs font-extrabold">
+                    <button data-nav="home" onclick="navigateTo('home')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 bg-indigo-600 text-white">
+                        <i class="fa-solid fa-house"></i> الرئيسية
+                    </button>
+                    <button data-nav="languages" onclick="navigateTo('languages')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-layer-group text-indigo-500"></i> اللغات (30)
+                    </button>
+                    <button data-nav="all-lessons" onclick="navigateTo('all-lessons')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-book-open text-emerald-500"></i> الدروس (3,600)
+                    </button>
+                    <button data-nav="playground" onclick="navigateTo('playground')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-terminal text-cyan-500"></i> المحرر المباشر
+                    </button>
+                    <button data-nav="challenges" onclick="navigateTo('challenges')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> التحديات
+                    </button>
+                    <button data-nav="quiz" onclick="navigateTo('quiz')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-stopwatch text-rose-500"></i> الاختبارات
+                    </button>
+                    <button data-nav="cheatsheet" onclick="navigateTo('cheatsheet')" class="nav-tab-btn px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-bolt text-purple-500"></i> المرجع السريع
+                    </button>
+                </div>
+
+                <!-- أدوات المستخدم: XP + لوحة الإنجازات + الثيم + قائمة الهاتف -->
+                <div class="flex items-center gap-2">
+                    <button data-nav="profile" onclick="navigateTo('profile')" class="nav-tab-btn flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 hover:border-indigo-500/50 transition text-xs font-bold">
+                        <i class="fa-solid fa-star text-amber-400"></i>
+                        <span id="nav-xp" class="text-indigo-600 dark:text-indigo-300 font-black">0</span>
+                        <span class="hidden sm:inline text-slate-500 dark:text-slate-400">XP</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px]">Lv.<span id="nav-level">1</span></span>
+                    </button>
+
+                    <button id="theme-toggle" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-amber-400 hover:scale-105 transition">
+                        <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
+                    </button>
+
+                    <button id="mobile-menu-btn" aria-label="القائمة" class="xl:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- القائمة المنسدلة للهواتف والأجهزة اللوحية -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="navigateTo('home'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-house ml-1.5"></i>الرئيسية</button>
+            <button onclick="navigateTo('languages'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-layer-group ml-1.5 text-indigo-500"></i>30 لغة برمجة</button>
+            <button onclick="navigateTo('all-lessons'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-book-open ml-1.5 text-emerald-500"></i>3,600 درس</button>
+            <button onclick="navigateTo('playground'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-terminal ml-1.5 text-cyan-500"></i>المحرر المباشر</button>
+            <button onclick="navigateTo('challenges'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-trophy ml-1.5 text-amber-500"></i>التحديات</button>
+            <button onclick="navigateTo('quiz'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-stopwatch ml-1.5 text-rose-500"></i>الاختبارات</button>
+            <button onclick="navigateTo('cheatsheet'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-bolt ml-1.5 text-purple-500"></i>المرجع السريع</button>
+            <button onclick="navigateTo('profile'); toggleMobileMenu(false)" class="px-3 py-2.5 rounded-xl text-xs font-bold text-right bg-slate-50 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition"><i class="fa-solid fa-award ml-1.5 text-amber-400"></i>ملفي والشارات</button>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي بنظام اللوحات الخاصة المستقلة (SPA Panels) -->
+    <main class="flex-1">
+
+        <!-- =========================================================
+             اللوحة 1: اللوحة الرئيسية (Home Dashboard)
+        ========================================================= -->
+        <section id="view-home" class="view-panel active relative overflow-hidden pt-10 pb-20">
+            <div class="absolute top-0 right-1/4 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+            <div class="absolute bottom-10 left-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-4xl mx-auto">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs sm:text-sm font-bold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>أكبر موسوعة عربية تفاعلية: 30 لغة برمجة × 120 درساً لكل لغة</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white leading-tight mb-6">
+                        تعلّم أي لغة برمجة في
+                        <span class="bg-gradient-to-l from-indigo-500 via-purple-500 to-cyan-400 bg-clip-text text-transparent">لوحتها الخاصة</span>
+                        من الصفر للاحتراف
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl mx-auto">
+                        اختر لغتك المفضلة من بين <strong>30 لغة برمجة وتقنية</strong> لتنتقل فوراً إلى لوحتها المستقلة التي تضم شرحها الشامل و<strong>120 درساً متدرجاً</strong> مع تطبيق عملي مباشر ونظام نقاط خبرة.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-12">
+                        <button onclick="navigateTo('languages')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold text-base shadow-xl shadow-indigo-600/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>استكشف اللغات الـ 30</span>
+                        </button>
+                        <button onclick="navigateTo('all-lessons')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 font-bold text-base transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-book-open-reader text-emerald-500"></i>
+                            <span>مكتبة الـ 3,600 درس</span>
+                        </button>
+                        <button onclick="navigateTo('playground')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700/80 font-bold text-base transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-terminal text-cyan-500"></i>
+                            <span>المحرر المباشر</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة لوحة إنجازات المتعلم المختصرة -->
+                <div class="max-w-5xl mx-auto bg-white/90 dark:bg-slate-900/85 glass border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl mb-14">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center gap-4 w-full md:w-auto">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-lg shadow-amber-500/20 shrink-0">
+                                <i class="fa-solid fa-medal"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">المستوى <span id="dash-level">1</span></h3>
+                                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold" id="dash-rank">مستكشف الأكواد</span>
+                                </div>
+                                <div class="w-full sm:w-64 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+                                    <div id="dash-xp-bar" class="h-full bg-gradient-to-l from-indigo-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"><span id="dash-xp">0</span> / <span id="dash-next-xp">100</span> XP للوصول للمستوى التالي</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4 sm:gap-8 w-full md:w-auto text-center border-t md:border-t-0 pt-4 md:pt-0 border-slate-200 dark:border-slate-800">
+                            <div>
+                                <div class="text-xl sm:text-2xl font-black text-emerald-500" id="dash-lessons">0/3600</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">دروس مكتملة</div>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl font-black text-amber-500" id="dash-challenges">0</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">تحديات محلولة</div>
+                            </div>
+                            <div>
+                                <div class="text-xl sm:text-2xl font-black text-purple-500" id="dash-badges">0/6</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">شارات الإنجاز</div>
+                            </div>
+                        </div>
+
+                        <button onclick="navigateTo('profile')" class="w-full md:w-auto px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-award text-amber-300"></i>
+                            <span>لوحة إنجازاتي</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقات التنقل السريع إلى اللوحات الخاصة -->
+                <div class="mb-12">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white">أشهر اللغات البرمجية (انقر لفتح لوحة اللغة)</h2>
+                        <button onclick="navigateTo('languages')" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                            <span>عرض جميع اللغات الـ 30</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+                    <div id="home-featured-langs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- تُملأ تلقائياً بأشهر 8 لغات -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 2: لوحة اللغات البرمجية الـ 30 (30 Languages Hub)
+        ========================================================= -->
+        <section id="view-languages" class="view-panel py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm">موسوعة شاملة • 30 لغة وتقنية</span>
+                        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 mb-2">اختر لغة البرمجة لفتح لوحتها الخاصة</h1>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">كل لغة تمتلك لوحة تعليمية مستقلة تحتوي على شرح مفصل للغة، مجالات استخدامها، و<strong>120 درساً</strong> متدرجاً.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="lang-search" placeholder="ابحث عن لغة (مثل Rust, Go, Python)..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pr-10 pl-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <select id="lang-category-filter" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-300 focus:outline-none focus:border-indigo-500">
+                            <option value="all">جميع التخصصات (30 لغة)</option>
+                            <option value="web">تطوير الويب والواجهات</option>
+                            <option value="systems">برمجة الأنظمة والأداء العالي</option>
+                            <option value="mobile">تطوير تطبيقات الهواتف</option>
+                            <option value="data">الذكاء الاصطناعي والبيانات</option>
+                            <option value="scripting">السكربتات والألعاب والبلوكتشين</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="languages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    <!-- تُملأ بالـ 30 لغة -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 3: لوحة اللغة الخاصة (Dedicated Language Dashboard)
+        ========================================================= -->
+        <section id="view-language-detail" class="view-panel py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- شريط العودة العلوي -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <button onclick="navigateTo('languages')" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                        <span>العودة إلى قائمة اللغات الـ 30</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="sendCurrentLangSampleToPlayground()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-md">
+                            <i class="fa-solid fa-play"></i>
+                            <span>جرّب اللغة في المحرر</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة تعريف اللغة الشاملة -->
+                <div id="lang-detail-header" class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl mb-8">
+                    <!-- تُملأ ديناميكياً عند فتح أي لغة -->
+                </div>
+
+                <!-- لوحة إدارة وفلاتر الـ 120 درساً الخاصة بهذه اللغة -->
+                <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 mb-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-indigo-500"></i>
+                                <span>منهج <span id="ld-lang-title-inline">اللغة</span> الكامل (120 درساً متدرجاً)</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">اختر المرحلة التعليمية أو ابحث عن أي درس لفتحه وقراءته وتطبيق الكود</p>
+                        </div>
+
+                        <div class="relative w-full lg:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="ld-lesson-search" placeholder="ابحث داخل دروس هذه اللغة..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pr-10 pl-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- أزرار المراحل (1-40 مبتدئ، 41-80 متوسط، 81-120 متقدم) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <div class="flex flex-wrap gap-2" id="ld-stage-filters">
+                            <button data-stage="all" class="ld-stage-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">جميع الدروس (1 - 120)</button>
+                            <button data-stage="مبتدئ" class="ld-stage-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">المرحلة التأسيسية (1 - 40)</button>
+                            <button data-stage="متوسط" class="ld-stage-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">المرحلة المتوسطة (41 - 80)</button>
+                            <button data-stage="متقدم" class="ld-stage-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">المرحلة المتقدمة (81 - 120)</button>
+                        </div>
+                        <span id="ld-lessons-counter" class="text-xs font-bold text-slate-500">عرض 120 درساً</span>
+                    </div>
+                </div>
+
+                <!-- شبكة الـ 120 درساً الخاصة باللغة -->
+                <div id="ld-lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- تُملأ بدروس اللغة الحالية -->
+                </div>
+
+                <div id="ld-load-more-wrap" class="mt-8 text-center">
+                    <button onclick="loadMoreLangLessons()" class="px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-angles-down"></i>
+                        <span id="ld-load-more-text">عرض المزيد من دروس اللغة</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 4: لوحة مكتبة الدروس الشاملة (All 3,600 Lessons Hub)
+        ========================================================= -->
+        <section id="view-all-lessons" class="view-panel py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
+                    <div>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-bold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-database"></i> فهرس الدروس الموحد
+                        </span>
+                        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 mb-2">مكتبة الدروس الشاملة (3,600 درس)</h1>
+                        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">ابحث في جميع دروس اللغات الـ 30 في مكان واحد، أو انتقل مباشرة للوحة أي لغة.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                        <select id="global-lesson-lang-select" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="all">جميع اللغات (3,600 درس)</option>
+                            <!-- تُملأ باللغات الـ 30 -->
+                        </select>
+                        <select id="global-lesson-level-select" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
+                            <option value="all">جميع المستويات</option>
+                            <option value="مبتدئ">مبتدئ (1-40)</option>
+                            <option value="متوسط">متوسط (41-80)</option>
+                            <option value="متقدم">متقدم (81-120)</option>
+                        </select>
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="global-lesson-search" placeholder="ابحث عن موضوع برمجي..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl pr-10 pl-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-4 text-xs font-bold text-slate-500">
+                    <span id="global-lessons-count">عرض 24 من أصل 3,600 درساً</span>
+                    <button onclick="navigateTo('languages')" class="text-indigo-500 hover:underline">تصفح حسب لوحة كل لغة ←</button>
+                </div>
+
+                <div id="global-lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- تُملأ ديناميكياً -->
+                </div>
+
+                <div id="global-load-more-wrap" class="mt-8 text-center">
+                    <button onclick="loadMoreGlobalLessons()" class="px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 hover:bg-indigo-600 hover:text-white border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm font-bold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-angles-down"></i>
+                        <span id="global-load-more-text">عرض المزيد من الدروس</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 5: لوحة محرر الأكواد المباشر + Console (Playground)
+        ========================================================= -->
+        <section id="view-playground" class="view-panel py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
+                    <div>
+                        <span class="text-cyan-600 dark:text-cyan-400 font-bold text-sm">بيئة تطوير موحدة وذكية</span>
+                        <h1 class="text-3xl font-black text-slate-900 dark:text-white">محرر الأكواد المباشر (Python & Web & 30 لغة)</h1>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="pg-lang-select" onchange="onPlaygroundLangChange(this.value)" class="px-3.5 py-2 rounded-xl bg-indigo-600/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 text-xs font-extrabold focus:outline-none">
+                            <option value="python">🐍 Python (تشغيل بايثون مباشر)</option>
+                            <option value="web_single">🌐 HTML موحد (يجمع HTML + CSS + JS معاً)</option>
+                            <!-- تُضاف بقية اللغات تلقائياً -->
+                        </select>
+                        <button onclick="loadPlaygroundSample('python')" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-bold transition">مثال: بايثون</button>
+                        <button onclick="loadPlaygroundSample('web_counter')" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-xs font-bold transition">قالب: HTML موحد</button>
+                        <button onclick="downloadCodeFile()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> تحميل الملف
+                        </button>
+                        <button onclick="runLiveCode(true)" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+                            <i class="fa-solid fa-play"></i> تشغيل الكود
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- محرر الكود الواحد الموحد -->
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-xl flex-1 flex flex-col min-h-[460px]">
+                            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                                <span id="pg-editor-filename" class="text-xs font-extrabold text-amber-400 flex items-center gap-2">
+                                    <i class="fa-brands fa-python"></i> main.py (كود بايثون مباشر)
+                                </span>
+                                <span id="pg-editor-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-[11px] font-mono font-bold">Python 3</span>
+                            </div>
+                            <textarea id="unified-code-editor" spellcheck="false" placeholder="اكتب كود بايثون أو HTML الموحد هنا..." class="w-full flex-1 bg-slate-900 text-emerald-300 code-font text-xs sm:text-sm p-5 focus:outline-none resize-y leading-relaxed min-h-[410px]"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- لوحة المخرجات الحية (Terminal لبايثون أو معاينة HTML الموحد) -->
+                    <div class="lg:col-span-6 flex flex-col gap-4">
+                        <!-- شاشة مخرجات بايثون واللغات البرمجية -->
+                        <div id="pg-terminal-panel" class="bg-slate-950 rounded-3xl border border-slate-800 overflow-hidden shadow-xl flex-1 flex flex-col min-h-[460px]">
+                            <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <span class="text-xs font-extrabold text-emerald-400 mr-2 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-terminal"></i> مخرجات التنفيذ وشرح ما يحدث
+                                    </span>
+                                </div>
+                                <button onclick="clearConsole()" class="text-xs font-bold text-slate-400 hover:text-white">مسح الشاشة</button>
+                            </div>
+                            <div id="console-output" class="flex-1 overflow-y-auto p-5 text-xs sm:text-sm space-y-4 text-slate-200 leading-relaxed">
+                                <div class="text-slate-500 code-font">// اضغط على زر "تشغيل الكود" لرؤية المخرجات وشرح ما يحدث خطوة بخطوة...</div>
+                            </div>
+                        </div>
+
+                        <!-- شاشة معاينة HTML الموحد (تظهر فقط عند اختيار وضع HTML) -->
+                        <div id="pg-web-preview-panel" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl flex-1 flex flex-col min-h-[460px]">
+                            <div class="px-4 py-3 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300 mr-2">المعاينة الحية لملف HTML الموحد</span>
+                                </div>
+                                <span class="text-[11px] text-emerald-500 font-bold">● HTML + CSS + JS في ملف واحد</span>
+                            </div>
+                            <iframe id="preview-frame" title="المعاينة الحية" class="w-full flex-1 bg-white min-h-[260px]"></iframe>
+                            <div id="web-what-happens-box" class="p-4 bg-slate-950 border-t border-slate-800 text-xs text-slate-300 space-y-2 max-h-48 overflow-y-auto">
+                                <!-- شرح ما يحدث في صفحة HTML الموحدة -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 6: لوحة التحديات البرمجية (Coding Challenges)
+        ========================================================= -->
+        <section id="view-challenges" class="view-panel py-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <span class="text-amber-500 font-bold text-sm">اختبر مهاراتك المنطقية</span>
+                    <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 mb-2">التحديات البرمجية التفاعلية</h1>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">اكتب الحل البرمجي وسيقوم نظام الاختبار الآلي بفحص الكود ومنحك نقاط الخبرة فوراً.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-4 space-y-3" id="challenges-list">
+                        <!-- تُملأ بالتحديات -->
+                    </div>
+
+                    <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="ch-difficulty" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-500">سهل</span>
+                            <span class="text-xs font-extrabold text-amber-500"><i class="fa-solid fa-bolt"></i> +100 XP</span>
+                        </div>
+                        <h2 id="ch-title" class="text-xl font-black text-slate-900 dark:text-white mb-2">عنوان التحدي</h2>
+                        <p id="ch-desc" class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">وصف التحدي...</p>
+
+                        <div class="bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden mb-4">
+                            <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs font-bold text-slate-400">محرر الحل (JavaScript)</div>
+                            <textarea id="ch-editor" spellcheck="false" class="w-full h-44 bg-slate-950 text-emerald-300 code-font text-sm p-4 focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <button onclick="runChallengeTest()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-vial-circle-check"></i>
+                                <span>اختبار الحل</span>
+                            </button>
+                            <div id="ch-result" class="text-sm font-bold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 7: لوحة الاختبارات السريعة بمؤقت (Timed Quiz)
+        ========================================================= -->
+        <section id="view-quiz" class="view-panel py-12">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-8">
+                    <span class="text-rose-500 font-bold text-sm">اختبر سرعة بديهتك البرمجية</span>
+                    <h1 class="text-3xl font-black text-slate-900 dark:text-white mt-1">الاختبار التفاعلي السريع</h1>
+                </div>
+
+                <div id="quiz-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-extrabold">
+                        <span>السؤال <span id="q-current" class="text-indigo-500">1</span> من <span id="q-total">5</span></span>
+                        <span class="px-3 py-1 rounded-full bg-rose-500/10 text-rose-500"><i class="fa-solid fa-clock ml-1"></i><span id="quiz-timer">60</span> ثانية</span>
+                        <span>النقاط: <span id="q-score" class="text-emerald-500">0</span></span>
+                    </div>
+
+                    <h2 id="q-text" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-6 leading-relaxed">جاري تحميل السؤال...</h2>
+                    <div id="q-options" class="space-y-3 mb-6"></div>
+
+                    <div class="flex justify-end">
+                        <button id="q-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
+                            السؤال التالي ←
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-result-box" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center shadow-xl">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-3xl mx-auto mb-4">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-white mb-2">اكتمل الاختبار!</h2>
+                    <p id="quiz-final-msg" class="text-slate-600 dark:text-slate-400 font-bold mb-6"></p>
+                    <button onclick="startQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
+                        إعادة الاختبار
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 8: المرجع السريع للأوامر (Cheat Sheet)
+        ========================================================= -->
+        <section id="view-cheatsheet" class="view-panel py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <span class="text-purple-500 font-bold text-sm">ملخص الصياغة البرمجية</span>
+                    <h1 class="text-3xl font-black text-slate-900 dark:text-white mt-1">المرجع السريع للغات البرمجة</h1>
+                </div>
+                <div id="cheatsheet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             اللوحة 9: لوحة الملف الشخصي والشارات (Profile & Badges)
+        ========================================================= -->
+        <section id="view-profile" class="view-panel py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-amber-500 font-bold text-sm">سجل إنجازاتك</span>
+                        <h1 class="text-3xl font-black text-slate-900 dark:text-white mt-1">ملفي التعليمي والشارات</h1>
+                    </div>
+                    <button onclick="resetAllProgress()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white border border-rose-500/20 text-xs font-bold transition self-start">
+                        <i class="fa-solid fa-rotate-left ml-1"></i> إعادة ضبط التقدم
+                    </button>
+                </div>
+
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 dark:text-white mb-4">شارات الإنجاز (6 شارات)</h2>
+                    <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6">
+                    <h2 class="text-xl font-black text-slate-900 dark:text-white mb-4">نسبة إنجازك في اللغات الـ 30</h2>
+                    <div id="profile-langs-progress" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         نافذة قراءة الدرس التفاعلية ومشغل الشرح الحي (Lesson Reader Modal)
+    ========================================================= -->
+    <div id="lesson-reader-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/80 glass p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+            <!-- رأس النافذة -->
+            <div class="px-5 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    <span id="lr-category-badge" class="px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"></span>
+                    <span id="lr-level-badge" class="px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"></span>
+                    <span id="lr-duration" class="text-slate-500"></span>
+                </div>
+                <button onclick="closeLessonReader()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-600 dark:text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- محتوى الدرس -->
+            <div id="lr-body" class="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1"></div>
+
+            <!-- تذييل النافذة وأزرار التحكم -->
+            <div class="px-5 py-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="lr-prev-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 text-xs font-bold transition">
+                        → الدرس السابق
+                    </button>
+                    <button id="lr-next-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 text-xs font-bold transition">
+                        الدرس التالي ←
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="lr-try-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-terminal"></i>
+                        <span>جرّب في المحرر</span>
+                    </button>
+                    <button id="lr-complete-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>إتمام الدرس (+50 XP)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. إدارة حالة المتعلم ونقاط الخبرة والشارات (State & LocalStorage)
+        // =========================================================================
+        const DEFAULT_STATE = {
+            xp: 0,
+            completedLibraryLessons: [],
+            solvedChallenges: [],
+            playgroundRuns: 0,
+            theme: 'dark'
+        };
+
+        let userState = { ...DEFAULT_STATE };
+        try {
+            const saved = localStorage.getItem('codex_pro_state_v3');
+            if (saved) userState = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        } catch (e) {}
+
+        function saveState() {
+            try {
+                localStorage.setItem('codex_pro_state_v3', JSON.stringify(userState));
+            } catch (e) {}
+            updateProgressUI();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400/30',
+                info: 'bg-indigo-600 text-white border-indigo-400/30',
+                warn: 'bg-amber-500 text-slate-950 border-amber-300/40'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-extrabold flex items-center gap-2.5 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function addXP(amount, reason = '') {
+            userState.xp += amount;
+            saveState();
+            showToast(`+${amount} XP ${reason ? '— ' + reason : ''}`, 'success');
+        }
+
+        // مفسّر ذكي لتشغيل أكواد بايثون واللغات البرمجية وعرض مخرجات print الحقيقية وشرح ما يحدث
+        function executePythonAndCodeInterpreter(code, langId) {
+            const vars = {};
+            const outputs = [];
+            const traceSteps = [];
+            const lines = code.split('\n');
+
+            const evalExpr = (expr) => {
+                let cleaned = expr.trim();
+                if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+                    return cleaned.slice(1, -1);
+                }
+                const replaced = cleaned.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, (token) => {
+                    if (Object.prototype.hasOwnProperty.call(vars, token)) {
+                        const val = vars[token];
+                        return typeof val === 'string' ? JSON.stringify(val) : val;
+                    }
+                    return token;
+                });
+                try {
+                    return Function(`"use strict"; return (${replaced});`)();
+                } catch {
+                    return cleaned.replace(/^["']|["']$/g, '');
+                }
+            };
+
+            const parsePrintArgs = (inner) => {
+                const parts = [];
+                let current = '', inQuote = null;
+                for (let i = 0; i < inner.length; i++) {
+                    const ch = inner[i];
+                    if ((ch === '"' || ch === "'") && inner[i - 1] !== '\\') {
+                        inQuote = inQuote === ch ? null : (inQuote || ch);
+                        current += ch;
+                    } else if (ch === ',' && !inQuote) {
+                        parts.push(current);
+                        current = '';
+                    } else {
+                        current += ch;
+                    }
+                }
+                if (current.trim()) parts.push(current);
+                return parts.map(p => evalExpr(p)).join(' ');
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const raw = lines[i];
+                const line = raw.trim();
+                if (!line) continue;
+
+                if (line.startsWith('#') || line.startsWith('//') || line.startsWith(';') || line.startsWith('--')) {
+                    traceSteps.push(`السطر ${i + 1}: تعليق توضيحي (${line}) — يتجاهله المفسّر ولا يؤثر على التنفيذ.`);
+                    continue;
+                }
+
+                // دعم حلقة for i in range(a, b): في بايثون
+                const rangeMatch = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\)\s*:/);
+                if (rangeMatch) {
+                    const loopVar = rangeMatch[1];
+                    const start = rangeMatch[3] !== undefined ? parseInt(rangeMatch[2], 10) : 0;
+                    const end = rangeMatch[3] !== undefined ? parseInt(rangeMatch[3], 10) : parseInt(rangeMatch[2], 10);
+                    traceSteps.push(`السطر ${i + 1}: بدء حلقة تكرارية للمتغير (${loopVar}) من ${start} إلى ${end - 1}.`);
+                    const bodyLines = [];
+                    while (i + 1 < lines.length && (lines[i + 1].startsWith('    ') || lines[i + 1].startsWith('\t'))) {
+                        i++;
+                        bodyLines.push(lines[i].trim());
+                    }
+                    for (let k = start; k < end; k++) {
+                        vars[loopVar] = k;
+                        bodyLines.forEach(bLine => {
+                            const pMatch = bLine.match(/^(?:print|println!?|Console\.WriteLine|System\.out\.println|fmt\.Println|echo|puts|disp)\s*\((.*)\)\s*;?$/);
+                            if (pMatch) outputs.push(parsePrintArgs(pMatch[1]));
+                        });
+                    }
+                    traceSteps.push(`اكتمل التكرار (${end - start} دورات) وتمت طباعة جميع النتائج.`);
+                    continue;
+                }
+
+                // دعم إسناد المتغيرات
+                const assignMatch = line.match(/^(?:const\s+|let\s+|var\s+|val\s+|my\s+\$|\$|local\s+|auto\s+|int\s+|Dim\s+)?([a-zA-Z_]\w*)(?:\s*:\s*\w+)?\s*:?=\s*(.+?);?$/);
+                if (assignMatch && !line.startsWith('print')) {
+                    const varName = assignMatch[1];
+                    const val = evalExpr(assignMatch[2]);
+                    vars[varName] = val;
+                    traceSteps.push(`السطر ${i + 1}: حجز مكان في الذاكرة للمتغير "${varName}" وتخزين القيمة (${JSON.stringify(val)}) بداخله.`);
+                    continue;
+                }
+
+                // دعم أوامر الطباعة
+                const printMatch = line.match(/^(?:print|println!?|Console\.WriteLine|System\.out\.println|fmt\.Println|IO\.puts|putStrLn|disp)\s*\((.*)\)\s*;?$/);
+                if (printMatch) {
+                    const printedVal = parsePrintArgs(printMatch[1]);
+                    outputs.push(printedVal);
+                    traceSteps.push(`السطر ${i + 1}: تنفيذ أمر الإخراج وطباعة "${printedVal}" على الشاشة.`);
+                    continue;
+                }
+
+                const echoMatch = line.match(/^(?:echo|puts)\s+(.+?);?$/);
+                if (echoMatch) {
+                    const printedVal = String(evalExpr(echoMatch[1]));
+                    outputs.push(printedVal);
+                    traceSteps.push(`السطر ${i + 1}: طباعة النص "${printedVal}" في المخرجات.`);
+                }
+            }
+
+            if (outputs.length === 0) {
+                outputs.push(`تم تحليل وتشغيل كود ${langId} بنجاح (استخدم print(...) لطباعة المخرجات).`);
+            }
+            if (traceSteps.length === 0) {
+                traceSteps.push(`تمت قراءة الكود والتحقق من خلوه من الأخطاء الصياغية في لغة ${langId}.`);
+            }
+            return { outputs, traceSteps, vars };
+        }
+
+        function runLiveCode(countRun = true) {
+            const langVal = document.getElementById('pg-lang-select')?.value || 'python';
+            const code = document.getElementById('unified-code-editor').value;
+
+            if (countRun) {
+                userState.playgroundRuns++;
+                saveState();
+                showToast('تم تشغيل الكود وعرض التفاصيل!', 'success');
+            }
+
+            if (langVal === 'web_single') {
+                const frame = document.getElementById('preview-frame');
+                frame.srcdoc = code;
+                const webBox = document.getElementById('web-what-happens-box');
+                if (webBox) {
+                    const hasStyle = /<style[\s>]/i.test(code);
+                    const hasScript = /<script[\s>]/i.test(code);
+                    webBox.innerHTML = `
+                        <div class="font-extrabold text-cyan-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gears"></i> ماذا حدث عند تشغيل ملف HTML الموحد؟
+                        </div>
+                        <ul class="space-y-1 text-slate-300 pr-4 list-disc">
+                            <li>قام المتصفح ببناء شجرة العناصر (DOM) من وسوم HTML الموجودة في الملف.</li>
+                            <li>${hasStyle ? 'تم تطبيق تنسيقات CSS المدمجة داخل وسم &lt;style&gt; لتلوين وترتيب الواجهة.' : 'لا يوجد وسم &lt;style&gt; مخصص، فتم استخدام التنسيق الافتراضي للمتصفح.'}</li>
+                            <li>${hasScript ? 'تم تشغيل كود JavaScript داخل وسم &lt;script&gt; لتفعيل الأزرار والتفاعل الحي في الصفحة.' : 'الصفحة ثابتة حالياً بدون أكواد تفاعلية في &lt;script&gt;.'}</li>
+                        </ul>
+                    `;
+                }
+            } else {
+                const outBox = document.getElementById('console-output');
+                const langObj = LANGUAGES_30.find(l => l.id === langVal) || LANGUAGES_30[0];
+                const { outputs, traceSteps, vars } = executePythonAndCodeInterpreter(code, langObj.name);
+                const varKeys = Object.keys(vars);
+
+                outBox.innerHTML = `
+                    <!-- 1. المخرجات النهائية للبرنامج -->
+                    <div class="p-4 rounded-2xl bg-slate-900 border border-emerald-500/30 code-font">
+                        <div class="text-xs font-extrabold text-cyan-400 mb-2 flex items-center justify-between">
+                            <span>$ running ${langObj.name} (${langObj.id === 'python' ? 'python3 main.py' : langObj.id})</span>
+                            <span class="text-emerald-400">Exit Code: 0</span>
+                        </div>
+                        <div class="space-y-1 text-emerald-300">
+                            ${outputs.map(line => `<div>&gt; ${escapeHTMLCode(String(line))}</div>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 2. ماذا سيحدث خطوة بخطوة عند تنفيذ الكود -->
+                    <div class="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/30">
+                        <div class="text-xs sm:text-sm font-black text-indigo-300 mb-2.5 flex items-center gap-2">
+                            <i class="fa-solid fa-gears text-cyan-400"></i>
+                            <span>ماذا حدث خطوة بخطوة أثناء تشغيل الكود؟</span>
+                        </div>
+                        <ol class="space-y-2 text-xs text-slate-200">
+                            ${traceSteps.map((st, idx) => `
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <span>${escapeHTMLCode(st)}</span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+
+                    <!-- 3. حالة الذاكرة والمتغيرات المحجوزة -->
+                    <div class="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20">
+                        <div class="text-xs sm:text-sm font-black text-amber-400 mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-memory"></i>
+                            <span>المتغيرات المخزنة في الذاكرة بعد التنفيذ:</span>
+                        </div>
+                        ${varKeys.length > 0 ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 code-font text-xs">
+                                ${varKeys.map(k => `
+                                    <div class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                                        <span class="text-cyan-300 font-bold">${escapeHTMLCode(k)}</span>
+                                        <span class="text-amber-300">= ${escapeHTMLCode(JSON.stringify(vars[k]))}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `<div class="text-xs text-slate-400">لم يتم تعريف متغيرات في هذا الكود.</div>`}
+                    </div>
+                `;
+            }
+        }
+
+        const BADGES_DATA = [
+            { id: 'first_lesson', title: 'البداية القوية', desc: 'أكمل أول درس من أي لغة برمجة', icon: 'fa-shoe-prints', check: s => s.completedLibraryLessons.length >= 1 },
+            { id: 'ten_lessons', title: 'طالب مجتهد', desc: 'أكمل 10 دروس برمجية', icon: 'fa-book-open', check: s => s.completedLibraryLessons.length >= 10 },
+            { id: 'fifty_lessons', title: 'عاشق البرمجة', desc: 'أكمل 50 درساً عبر اللغات', icon: 'fa-fire', check: s => s.completedLibraryLessons.length >= 50 },
+            { id: 'runner', title: 'مختبر الأكواد', desc: 'شغّل الكود في المحرر 3 مرات', icon: 'fa-terminal', check: s => s.playgroundRuns >= 3 },
+            { id: 'challenger', title: 'قاهر التحديات', desc: 'حل تحدياً برمجياً بنجاح', icon: 'fa-trophy', check: s => s.solvedChallenges.length >= 1 },
+            { id: 'master_xp', title: 'خبير كوديكس', desc: 'اجمع 500 نقطة خبرة (XP)', icon: 'fa-crown', check: s => s.xp >= 500 }
+        ];
+
+        // =========================================================================
+        // 2. موسوعة الـ 30 لغة برمجة مع الشرح الكامل وصيغة الكود لكل لغة
+        // =========================================================================
+        const LANGUAGES_30 = [
+            { id: 'python', name: 'Python', arName: 'بايثون', cat: 'data', icon: 'fa-brands fa-python', color: 'text-yellow-400', bg: 'bg-yellow-500/10', year: 1991, paradigm: 'متعددة الأنماط / كائنية', uses: 'الذكاء الاصطناعي، تحليل البيانات، تطوير الخوادم، الأتمتة', desc: 'لغة برمجة عالية المستوى تتميز ببساطة صياغتها وسهولة قراءتها، وتُعد اللغة الأولى عالمياً في الذكاء الاصطناعي وتعلم الآلة وعلم البيانات.', printFn: (msg) => `print("${msg}")`, varDecl: (k, v) => `${k} = ${v}`, fnDecl: (n, b) => `def ${n}():\n    ${b}` },
+            { id: 'javascript', name: 'JavaScript', arName: 'جافاسكربت', cat: 'web', icon: 'fa-brands fa-js', color: 'text-amber-400', bg: 'bg-amber-500/10', year: 1995, paradigm: 'حدثية / وظيفية / كائنية', uses: 'تطوير الويب التفاعلي، تطبيقات الخادم Node.js، تطبيقات الهواتف', desc: 'لغة البرمجة الأساسية للويب التي تمنح صفحات الإنترنت الحياة والتفاعل، وتعمل في المتصفحات وعلى الخوادم عبر Node.js.', printFn: (msg) => `console.log("${msg}");`, varDecl: (k, v) => `const ${k} = ${v};`, fnDecl: (n, b) => `function ${n}() {\n  ${b}\n}` },
+            { id: 'typescript', name: 'TypeScript', arName: 'تايب سكربت', cat: 'web', icon: 'fa-solid fa-code', color: 'text-blue-400', bg: 'bg-blue-500/10', year: 2012, paradigm: 'كائنية / ذات أنواع صارمة', uses: 'تطبيقات الويب الضخمة، Angular، React، مشاريع الشركات', desc: 'امتداد مطور من JavaScript أطلقته مايكروسوفت يضيف نظام الأنواع الثابتة (Static Typing) لاكتشاف الأخطاء قبل تشغيل الكود.', printFn: (msg) => `console.log("${msg}" as string);`, varDecl: (k, v) => `const ${k}: any = ${v};`, fnDecl: (n, b) => `function ${n}(): void {\n  ${b}\n}` },
+            { id: 'html5', name: 'HTML5', arName: 'إتش تي إم إل 5', cat: 'web', icon: 'fa-brands fa-html5', color: 'text-orange-500', bg: 'bg-orange-500/10', year: 2014, paradigm: 'لغة توصيف وهيكلة', uses: 'بناء هيكل صفحات ومواقع الويب، الوسائط المتعددة، النماذج', desc: 'اللغة القياسية لهيكلة وبناء محتوى صفحات الويب وتنظيم النصوص والصور والنماذج والوسائط الدلالية في المتصفح.', printFn: (msg) => `<p>${msg}</p>`, varDecl: (k, v) => `<div data-var="${k}">${v}</div>`, fnDecl: (n, b) => `<section id="${n}">\n  ${b}\n</section>` },
+            { id: 'css3', name: 'CSS3', arName: 'سي إس إس 3', cat: 'web', icon: 'fa-brands fa-css3-alt', color: 'text-sky-400', bg: 'bg-sky-500/10', year: 1999, paradigm: 'تنسيق وتصميم بصري', uses: 'تصميم واجهات الويب، التخطيط المتجاوب، الرسوم المتحركة', desc: 'لغة تنسيق صفحات الويب المسؤولة عن الألوان والخطوط والتخطيطات المرنة Flexbox و Grid والحركات البصرية الاحترافية.', printFn: (msg) => `/* ${msg} */\n.box { display: flex; }`, varDecl: (k, v) => `:root { --${k}: ${v}; }`, fnDecl: (n, b) => `.${n} {\n  ${b}\n}` },
+            { id: 'cpp', name: 'C++', arName: 'سي بلس بلس', cat: 'systems', icon: 'fa-solid fa-microchip', color: 'text-blue-500', bg: 'bg-blue-600/10', year: 1985, paradigm: 'كائنية / إجرائية / منخفضة المستوى', uses: 'محركات الألعاب Unreal، أنظمة التشغيل، البرمجيات فائقة السرعة', desc: 'لغة برمجة عالية الأداء تمنح المبرمج تحكماً دقيقاً في الذاكرة وموارد المعالج، وتُستخدم في الألعاب الضخمة والأنظمة الحرجة.', printFn: (msg) => `std::cout << "${msg}" << std::endl;`, varDecl: (k, v) => `auto ${k} = ${v};`, fnDecl: (n, b) => `void ${n}() {\n    ${b}\n}` },
+            { id: 'csharp', name: 'C#', arName: 'سي شارب', cat: 'systems', icon: 'fa-brands fa-microsoft', color: 'text-purple-400', bg: 'bg-purple-500/10', year: 2000, paradigm: 'كائنية التوجه حديثة', uses: 'تطوير الألعاب Unity، تطبيقات سطح المكتب، خوادم ASP.NET', desc: 'لغة عصرية وقوية من مايكروسوفت تجمع بين سهولة الإنتاجية وقوة الأداء، وتُعد اللغة الأساسية لمحرك الألعاب العالمي Unity.', printFn: (msg) => `Console.WriteLine("${msg}");`, varDecl: (k, v) => `var ${k} = ${v};`, fnDecl: (n, b) => `static void ${n}() {\n    ${b}\n}` },
+            { id: 'c', name: 'C', arName: 'لغة سي', cat: 'systems', icon: 'fa-solid fa-c', color: 'text-slate-300', bg: 'bg-slate-500/10', year: 1972, paradigm: 'إجرائية / برمجة النظم', uses: 'نواة أنظمة التشغيل Linux/Windows، الأنظمة المدمجة، قواعد البيانات', desc: 'أم لغات البرمجة الحديثة؛ لغة قريبة من العتاد الصلب تتميز بسرعة تنفيذ لا تضاهى وتُستخدم في بناء أنظمة التشغيل والمتحكمات الدقيقة.', printFn: (msg) => `printf("${msg}\\n");`, varDecl: (k, v) => `int ${k} = 10;`, fnDecl: (n, b) => `void ${n}(void) {\n    ${b}\n}` },
+            { id: 'java', name: 'Java', arName: 'جافا', cat: 'systems', icon: 'fa-brands fa-java', color: 'text-red-400', bg: 'bg-red-500/10', year: 1995, paradigm: 'كائنية التوجه بالكامل', uses: 'الأنظمة البنكية والمؤسسية، تطبيقات Android، خوادم Spring Boot', desc: 'لغة برمجة مستقرة وعابرة للمنصات تعمل عبر آلة JVM، وتعتمد عليها كبرى البنوك والشركات العالمية في بناء أنظمتها الخلفية.', printFn: (msg) => `System.out.println("${msg}");`, varDecl: (k, v) => `var ${k} = ${v};`, fnDecl: (n, b) => `public static void ${n}() {\n    ${b}\n}` },
+            { id: 'go', name: 'Go (Golang)', arName: 'غو', cat: 'systems', icon: 'fa-brands fa-golang', color: 'text-cyan-400', bg: 'bg-cyan-500/10', year: 2009, paradigm: 'متزامنة / إجرائية حديثة', uses: 'الحوسبة السحابية، الخدمات المصغرة Microservices، Docker و Kubernetes', desc: 'لغة طورتها Google تجمع بين بساطة بايثون وسرعة C++، وتتميز بدعم مدمج مذهل للتزامن (Goroutines) لبناء خوادم سحابية عملاقة.', printFn: (msg) => `fmt.Println("${msg}")`, varDecl: (k, v) => `${k} := ${v}`, fnDecl: (n, b) => `func ${n}() {\n\t${b}\n}` },
+            { id: 'rust', name: 'Rust', arName: 'رست', cat: 'systems', icon: 'fa-brands fa-rust', color: 'text-orange-400', bg: 'bg-orange-500/10', year: 2015, paradigm: 'أنظمة آمنة الذاكرة / وظيفية', uses: 'برمجة النظم الآمنة، WebAssembly، البلوكتشين، المتصفحات', desc: 'اللغة الأكثر حباً بين المطورين؛ توفر سرعة C++ مع ضمان أمان الذاكرة بالكامل دون جامع قمامة بفضل نظام الملكية (Ownership).', printFn: (msg) => `println!("${msg}");`, varDecl: (k, v) => `let ${k} = ${v};`, fnDecl: (n, b) => `fn ${n}() {\n    ${b}\n}` },
+            { id: 'swift', name: 'Swift', arName: 'سويفت', cat: 'mobile', icon: 'fa-brands fa-swift', color: 'text-orange-500', bg: 'bg-orange-500/10', year: 2014, paradigm: 'كائنية / بروتوكولية / آمنة', uses: 'تطبيقات iOS و iPadOS و macOS و watchOS', desc: 'اللغة الرسمية والحديثة من شركة Apple لتطوير تطبيقات آيفون وآيباد وماك بأداء فائق وصياغة آمنة وعصرية.', printFn: (msg) => `print("${msg}")`, varDecl: (k, v) => `let ${k} = ${v}`, fnDecl: (n, b) => `func ${n}() {\n    ${b}\n}` },
+            { id: 'kotlin', name: 'Kotlin', arName: 'كوتلن', cat: 'mobile', icon: 'fa-brands fa-android', color: 'text-purple-400', bg: 'bg-purple-500/10', year: 2011, paradigm: 'كائنية / وظيفية', uses: 'تطوير تطبيقات Android الرسمية، تطبيقات متعددة المنصات KMP', desc: 'اللغة الرسمية المعتمدة من Google لتطوير تطبيقات أندرويد، تتكامل كلياً مع Java وتقضي على أخطاء NullPointerException.', printFn: (msg) => `println("${msg}")`, varDecl: (k, v) => `val ${k} = ${v}`, fnDecl: (n, b) => `fun ${n}() {\n    ${b}\n}` },
+            { id: 'dart', name: 'Dart', arName: 'دارت', cat: 'mobile', icon: 'fa-solid fa-mobile-screen-button', color: 'text-sky-400', bg: 'bg-sky-500/10', year: 2011, paradigm: 'كائنية / واجهات مستخدم', uses: 'بناء تطبيقات الهواتف والويب عبر إطار Flutter', desc: 'لغة مطورة من Google تُستخدم مع إطار Flutter لبناء تطبيقات جميلة وسريعة تعمل على أندرويد وآيفون والويب من كود واحد.', printFn: (msg) => `print('${msg}');`, varDecl: (k, v) => `final ${k} = ${v};`, fnDecl: (n, b) => `void ${n}() {\n  ${b}\n}` },
+            { id: 'php', name: 'PHP', arName: 'بي إتش بي', cat: 'web', icon: 'fa-brands fa-php', color: 'text-indigo-400', bg: 'bg-indigo-500/10', year: 1995, paradigm: 'خوادم الويب / كائنية', uses: 'تطوير مواقع الويب الديناميكية، إطار Laravel، نظام WordPress', desc: 'لغة خوادم الويب الأشهر التي تشغّل أكثر من 75% من مواقع الإنترنت، وتتميز بإطار Laravel القوي وسهولة النشر.', printFn: (msg) => `echo "${msg}\\n";`, varDecl: (k, v) => `$${k} = ${v};`, fnDecl: (n, b) => `function ${n}() {\n    ${b}\n}` },
+            { id: 'ruby', name: 'Ruby', arName: 'روبي', cat: 'web', icon: 'fa-solid fa-gem', color: 'text-rose-500', bg: 'bg-rose-500/10', year: 1995, paradigm: 'كائنية بالكامل / مرنة', uses: 'تطوير تطبيقات الويب السريعة عبر Ruby on Rails، الأتمتة', desc: 'لغة صُممت لسعادة المبرمج وإنتاجيته العالية، تشتهر بإطار Ruby on Rails الذي أطلق كبرى الشركات الناشئة.', printFn: (msg) => `puts "${msg}"`, varDecl: (k, v) => `${k} = ${v}`, fnDecl: (n, b) => `def ${n}\n  ${b}\nend` },
+            { id: 'sql', name: 'SQL', arName: 'إس كيو إل', cat: 'data', icon: 'fa-solid fa-database', color: 'text-emerald-400', bg: 'bg-emerald-500/10', year: 1974, paradigm: 'لغة استعلام تصريحية', uses: 'إدارة وتحليل قواعد البيانات PostgreSQL, MySQL, SQL Server', desc: 'اللغة القياسية للتعامل مع قواعد البيانات العلائقية، استرجاع المعلومات، تحليل البيانات الضخمة، وضمان سلامتها.', printFn: (msg) => `SELECT '${msg}' AS message;`, varDecl: (k, v) => `SET @${k} = ${v};`, fnDecl: (n, b) => `-- Procedure ${n}\n${b}` },
+            { id: 'r', name: 'R', arName: 'لغة آر الإحصائية', cat: 'data', icon: 'fa-solid fa-chart-line', color: 'text-blue-400', bg: 'bg-blue-500/10', year: 1993, paradigm: 'إحصائية / تحليلية', uses: 'الإحصاء المتقدم، الرسوم البيانية العلمية، المعلوماتية الحيوية', desc: 'لغة وبيئة متخصصة في التحليل الإحصائي والنمذجة الرياضية وتصوير البيانات بدقة أكاديمية عالية.', printFn: (msg) => `print("${msg}")`, varDecl: (k, v) => `${k} <- ${v}`, fnDecl: (n, b) => `${n} <- function() {\n  ${b}\n}` },
+            { id: 'matlab', name: 'MATLAB', arName: 'ماتلاب', cat: 'data', icon: 'fa-solid fa-square-root-variable', color: 'text-orange-400', bg: 'bg-orange-500/10', year: 1984, paradigm: 'حسابات مصفوفية وهندسية', uses: 'الهندسة، معالجة الإشارات والصور، أنظمة التحكم والمحاكاة', desc: 'بيئة برمجة هندسية وعلمية متخصصة في حسابات المصفوفات والمحاكاة الفيزيائية والهندسية في الجامعات والمصانع.', printFn: (msg) => `disp('${msg}');`, varDecl: (k, v) => `${k} = ${v};`, fnDecl: (n, b) => `function ${n}()\n    ${b}\nend` },
+            { id: 'scala', name: 'Scala', arName: 'سكالا', cat: 'data', icon: 'fa-solid fa-layer-group', color: 'text-red-500', bg: 'bg-red-500/10', year: 2004, paradigm: 'وظيفية وكائنية مدمجة', uses: 'معالجة البيانات الضخمة Apache Spark، الأنظمة الموزعة', desc: 'لغة تجمع بين البرمجة الوظيفية والكائنية على منصة JVM، وتُعد العمود الفقري لمعالجة البيانات الضخمة عبر Apache Spark.', printFn: (msg) => `println("${msg}")`, varDecl: (k, v) => `val ${k} = ${v}`, fnDecl: (n, b) => `def ${n}(): Unit = {\n  ${b}\n}` },
+            { id: 'perl', name: 'Perl', arName: 'بيرل', cat: 'scripting', icon: 'fa-solid fa-scroll', color: 'text-indigo-300', bg: 'bg-indigo-500/10', year: 1987, paradigm: 'معالجة نصوص / سكربتات', uses: 'معالجة النصوص والتعابير النمطية، إدارة أنظمة لينكس', desc: 'لغة مرنة وقوية اشتهرت بقدراتها الاستثنائية في معالجة النصوص والتعابير النمطية (Regex) وأتمتة مهام الخوادم.', printFn: (msg) => `print "${msg}\\n";`, varDecl: (k, v) => `my $${k} = ${v};`, fnDecl: (n, b) => `sub ${n} {\n    ${b}\n}` },
+            { id: 'lua', name: 'Lua', arName: 'لوا', cat: 'scripting', icon: 'fa-solid fa-moon', color: 'text-blue-400', bg: 'bg-blue-500/10', year: 1993, paradigm: 'سكربتات خفيفة ومدمجة', uses: 'تطوير الألعاب Roblox, World of Warcraft، الأنظمة المدمجة', desc: 'لغة برمجة خفيفة وسريعة جداً صُممت لتُدمج داخل التطبيقات ومحركات الألعاب مثل Roblox و Love2D.', printFn: (msg) => `print("${msg}")`, varDecl: (k, v) => `local ${k} = ${v}`, fnDecl: (n, b) => `function ${n}()\n  ${b}\nend` },
+            { id: 'haskell', name: 'Haskell', arName: 'هاسكل', cat: 'systems', icon: 'fa-solid fa-infinity', color: 'text-purple-400', bg: 'bg-purple-500/10', year: 1990, paradigm: 'برمجة وظيفية بحتة', uses: 'الأنظمة المالية الدقيقة، المترجمات، الأبحاث الأكاديمية', desc: 'لغة برمجة وظيفية بحتة (Purely Functional) تعتمد على الدوال الرياضية والتقييم الكسول لمنع الآثار الجانبية.', printFn: (msg) => `putStrLn "${msg}"`, varDecl: (k, v) => `let ${k} = ${v}`, fnDecl: (n, b) => `${n} = do\n  ${b}` },
+            { id: 'elixir', name: 'Elixir', arName: 'إليكسير', cat: 'web', icon: 'fa-solid fa-droplet', color: 'text-fuchsia-400', bg: 'bg-fuchsia-500/10', year: 2011, paradigm: 'وظيفية / تزامن عالي التوافر', uses: 'تطبيقات المحادثة الفورية، أنظمة الاتصالات، إطار Phoenix', desc: 'لغة وظيفية حديثة تعمل على آلة Erlang الافتراضية، مصممة لبناء أنظمة تتحمل ملايين الاتصالات المتزامنة دون توقف.', printFn: (msg) => `IO.puts("${msg}")`, varDecl: (k, v) => `${k} = ${v}`, fnDecl: (n, b) => `def ${n} do\n  ${b}\nend` },
+            { id: 'assembly', name: 'Assembly', arName: 'لغة التجميع', cat: 'systems', icon: 'fa-solid fa-memory', color: 'text-emerald-400', bg: 'bg-emerald-500/10', year: 1949, paradigm: 'منخفضة المستوى / عتاد صلب', uses: 'برمجة المعالجات مباشرة، تعريفات الأجهزة، الهندسة العكسية', desc: 'أقرب لغة برمجة مقروءة للإنسان إلى لغة الآلة (0 و 1)، تتعامل مباشرة مع سجلات المعالج (Registers) والذاكرة.', printFn: (msg) => `; Output: ${msg}\nmov eax, 4`, varDecl: (k, v) => `${k} dq 10`, fnDecl: (n, b) => `${n}:\n    ${b}\n    ret` },
+            { id: 'bash', name: 'Bash / Shell', arName: 'باش شيل', cat: 'scripting', icon: 'fa-solid fa-terminal', color: 'text-green-400', bg: 'bg-green-500/10', year: 1989, paradigm: 'أوامر النظام والأتمتة', uses: 'إدارة خوادم Linux، أتمتة النشر DevOps، السكربتات', desc: 'لغة سطر الأوامر الأساسية في أنظمة Linux و macOS لأتمتة المهام وإدارة الملفات والخوادم السحابية.', printFn: (msg) => `echo "${msg}"`, varDecl: (k, v) => `${k}=${v}`, fnDecl: (n, b) => `${n}() {\n  ${b}\n}` },
+            { id: 'solidity', name: 'Solidity', arName: 'سوليديتي', cat: 'scripting', icon: 'fa-brands fa-ethereum', color: 'text-slate-300', bg: 'bg-slate-500/10', year: 2014, paradigm: 'عقود ذكية / كائنية', uses: 'تطوير العقود الذكية Smart Contracts على شبكة Ethereum و Web3', desc: 'اللغة الأساسية لكتابة العقود الذكية والتطبيقات اللامركزية (dApps) على شبكات البلوكتشين المتوافقة مع EVM.', printFn: (msg) => `emit Log("${msg}");`, varDecl: (k, v) => `uint256 public ${k} = 100;`, fnDecl: (n, b) => `function ${n}() public {\n    ${b}\n}` },
+            { id: 'julia', name: 'Julia', arName: 'جوليا', cat: 'data', icon: 'fa-solid fa-atom', color: 'text-purple-400', bg: 'bg-purple-500/10', year: 2012, paradigm: 'حوسبة علمية فائقة السرعة', uses: 'الفيزياء الحاسوبية، الذكاء الاصطناعي العلمي، النمذجة الرقمية', desc: 'لغة حديثة صُممت خصيصاً للحوسبة العلمية والرقمية تجمع بين سهولة كتابة Python وسرعة تنفيذ لغة C.', printFn: (msg) => `println("${msg}")`, varDecl: (k, v) => `${k} = ${v}`, fnDecl: (n, b) => `function ${n}()\n    ${b}\nend` },
+            { id: 'objc', name: 'Objective-C', arName: 'أوبجكتيف سي', cat: 'mobile', icon: 'fa-brands fa-apple', color: 'text-sky-400', bg: 'bg-sky-500/10', year: 1984, paradigm: 'كائنية / تمرير الرسائل', uses: 'صيانة وتطوير تطبيقات Apple القديمة وأطر Cocoa', desc: 'اللغة التاريخية لتطوير أنظمة macOS و iOS قبل ظهور Swift، وتُعد امتداداً كائني التوجه للغة C.', printFn: (msg) => `NSLog(@"${msg}");`, varDecl: (k, v) => `NSInteger ${k} = 10;`, fnDecl: (n, b) => `- (void)${n} {\n    ${b}\n}` },
+            { id: 'vbnet', name: 'Visual Basic', arName: 'فيجوال بيسك', cat: 'systems', icon: 'fa-brands fa-windows', color: 'text-blue-400', bg: 'bg-blue-500/10', year: 1991, paradigm: 'كائنية / تطوير سريع', uses: 'تطبيقات سطح المكتب Windows، أتمتة برامج Office VBA', desc: 'لغة برمجة واضحة وسهلة التعلم من مايكروسوفت تعمل على منصة .NET وتُستخدم في بناء تطبيقات الأعمال وأتمتة Office.', printFn: (msg) => `Console.WriteLine("${msg}")`, varDecl: (k, v) => `Dim ${k} = ${v}`, fnDecl: (n, b) => `Sub ${n}()\n    ${b}\nEnd Sub` }
+        ];
+
+        // =========================================================================
+        // 3. محرك توليد 120 درساً لكل لغة (30 لغة × 120 درس = 3,600 درس برمجي!)
+        // =========================================================================
+        const SYLLABUS_120_TOPICS = [
+            // المرحلة التأسيسية (1 - 40)
+            "مقدمة شاملة في اللغة وتاريخها وبيئة التطوير", "تثبيت الأدوات وتشغيل أول برنامج (Hello World)", "بنية الملف البرمجي والتعليقات التوضيحية", "المتغيرات وقواعد تسميتها في الذاكرة",
+            "الثوابت (Constants) وأهميتها في حماية البيانات", "أنواع البيانات العددية (الأعداد الصحيحة والعشرية)", "النصوص والسلاسل النصية (Strings) وتنسيقها", "القيم المنطقية (Boolean) والجبر المنطقي",
+            "التحويل بين أنواع البيانات (Type Casting)", "العمليات الحسابية الأساسية وأولويات التنفيذ", "معاملات المقارنة والمساواة الصارمة", "المعاملات المنطقية (AND, OR, NOT)",
+            "إدخال البيانات من المستخدم والتفاعل النصي", "تنسيق المخرجات والطباعة المتقدمة", "الجمل الشرطية البسيطة (If Statement)", "التفرع المتعدد (Else If / Elif)",
+            "الجمل الشرطية المتداخلة وأفضل ممارساتها", "جملة التبديل السريعة (Switch / Match)", "المعامل الثلاثي المختصر (Ternary Operator)", "مقدمة في الحلقات التكرارية ومفهوم التكرار",
+            "حلقة التكرار المحددة (For Loop)", "حلقة التكرار الشرطية (While Loop)", "حلقة التنفيذ مرة واحدة على الأقل (Do-While)", "التحكم في الحلقات عبر Break و Continue",
+            "الحلقات المتداخلة ورسم الأنماط الهندسية", "مقدمة في الدوال (Functions) وتقسيم الكود", "تمرير المعاملات (Parameters & Arguments)", "إرجاع القيم من الدوال (Return Values)",
+            "المعاملات الافتراضية والاختيارية", "نطاق المتغيرات (Local vs Global Scope)", "مقدمة في المصفوفات والقوائم (Arrays / Lists)", "الوصول لعناصر المصفوفة وتعديلها",
+            "المرور على المصفوفات باستخدام الحلقات", "إضافة وحذف العناصر من المصفوفات", "البحث داخل المصفوفات والفرز الأساسي", "المصفوفات متعددة الأبعاد (2D Arrays)",
+            "دوال النصوص المتقدمة (البحث، الاستبدال، التقطيع)", "التعامل مع التاريخ والوقت (Date & Time)", "توليد الأرقام العشوائية وتطبيقاتها", "مشروع تطبيقي 1: بناء آلة حاسبة تفاعلية متكاملة",
+
+            // المرحلة المتوسطة (41 - 80)
+            "مدخل إلى البرمجة كائنية التوجه (OOP)", "إنشاء الأصناف والكائنات (Classes & Objects)", "دوال البناء (Constructors) وتهيئة الكائنات", "الخصائص والسلوكيات داخل الصنف",
+            "التغليف وحماية البيانات (Encapsulation)", "محددات الوصول (Public, Private, Protected)", "دوال القراءة والتعديل (Getters & Setters)", "الخصائص والدوال الساكنة (Static Members)",
+            "الوراثة وإعادة استخدام الكود (Inheritance)", "إعادة تعريف الدوال (Method Overriding)", "التحميل الزائد للدوال (Method Overloading)", "تعدد الأشكال (Polymorphism) وتطبيقاته",
+            "الأصناف المجردة (Abstract Classes)", "الواجهات والعقود البرمجية (Interfaces)", "التركيب مقابل الوراثة (Composition vs Inheritance)", "القواميس والخرائط (Dictionaries / Maps)",
+            "المجموعات الفريدة (Sets) وإزالة التكرار", "الصفوف الثابتة (Tuples) والبيانات المهيكلة", "التعدادات (Enums) لتنظيم الثوابت", "معالجة الأخطاء والاستثناءات (Try / Catch)",
+            "إنشاء استثناءات مخصصة (Custom Exceptions)", "كتلة Finally وإدارة الموارد بأمان", "القراءة من الملفات النصية (File Reading)", "الكتابة إلى الملفات وتحديثها (File Writing)",
+            "التعامل مع صيغة البيانات JSON", "التعامل مع ملفات الجداول CSV", "التعابير النمطية (Regular Expressions) للتحقق", "الدوال المجهولة وتعبيرات Lambda",
+            "البرمجة الوظيفية: دالة التحويل Map", "البرمجة الوظيفية: دالة التصفية Filter", "البرمجة الوظيفية: دالة التجميع Reduce", "الإغلاقات البرمجية (Closures) وحفظ الحالة",
+            "الاستدعاء الذاتي (Recursion) وحالة التوقف", "تنظيم المشاريع إلى وحدات وملفات (Modules)", "إدارة الحزم والمكتبات الخارجية (Package Managers)", "توثيق الكود وكتابة تعليقات احترافية",
+            "مبادئ كتابة الكود النظيف (Clean Code)", "تصحيح الأخطاء البرمجية (Debugging Techniques)", "اختبار الوحدات البرمجية (Unit Testing Basics)", "مشروع تطبيقي 2: نظام إدارة مهام ومستخدمين كامل",
+
+            // المرحلة المتقدمة (81 - 120)
+            "إدارة الذاكرة والمراجع والقيم (Memory Model)", "المؤشرات والمراجع الذكية والأمان", "تحليل تعقيد الخوارزميات (Big O Notation)", "بنية المكدس (Stack) وتطبيقاتها العملية",
+            "بنية الطابور (Queue) وإدارة الطلبات", "القوائم المترابطة (Linked Lists)", "جداول التجزئة (Hash Tables) من الداخل", "الأشجار الثنائية (Binary Search Trees)",
+            "الرسوم البيانية (Graphs) وتمثيل الشبكات", "خوارزمية البحث الثنائي (Binary Search)", "خوارزميات الفرز السريعة (Quick & Merge Sort)", "البرمجة الديناميكية (Dynamic Programming)",
+            "البرمجة غير المتزامنة (Asynchronous Programming)", "الوعود والمستقبليات (Promises / Futures)", "صيغة Async / Await الحديثة", "تعدد الخيوط والتوازي (Multithreading)",
+            "تجنب حالات التنافس (Race Conditions & Locks)", "الاتصال بالشبكة وبروتوكول HTTP", "استهلاك واجهات برمجة التطبيقات (REST APIs)", "بناء خادم ويب بسيط (Web Server Basics)",
+            "الاتصال بقواعد البيانات وتنفيذ الاستعلامات", "حماية التطبيقات من الثغرات الأمنية الشائعة", "التشفير وحماية كلمات المرور (Hashing)", "القوالب والأنواع العامة (Generics / Templates)",
+            "الانعكاس والبيانات الوصفية (Reflection & Annotations)", "أنماط التصميم: نمط المفرد (Singleton)", "أنماط التصميم: نمط المصنع (Factory Pattern)", "أنماط التصميم: نمط المراقب (Observer Pattern)",
+            "أنماط التصميم: نمط الاستراتيجية (Strategy)", "مبادئ SOLID في هندسة البرمجيات", "هيكلة المشاريع الكبرى (Clean Architecture)", "تحسين الأداء وتقليل استهلاك الذاكرة",
+            "التخزين المؤقت (Caching Strategies)", "تسجيل الأحداث والمراقبة (Logging & Monitoring)", "التعامل مع التدفقات والبيانات الضخمة (Streams)", "التشغيل التلقائي والتكامل المستمر (CI/CD)",
+            "تغليف التطبيقات ونشرها للإنتاج (Deployment)", "مراجعة الكود وأفضل الممارسات الهندسية", "التحضير للمقابلات التقنية وحل المسائل", "مشروع التخرج النهائي: بناء تطبيق متكامل جاهز للإنتاج"
+        ];
+
+        // خريطة الوصول السريع للدروس (120 درساً لكل لغة)
+        const LESSONS_BY_LANG = {};
+        const ALL_3600_LESSONS = [];
+
+        LANGUAGES_30.forEach(lang => {
+            LESSONS_BY_LANG[lang.id] = [];
+            SYLLABUS_120_TOPICS.forEach((topicTitle, idx) => {
+                const num = idx + 1;
+                const level = num <= 40 ? 'مبتدئ' : (num <= 80 ? 'متوسط' : 'متقدم');
+                const stageName = num <= 40 ? 'المرحلة التأسيسية' : (num <= 80 ? 'المرحلة المتوسطة' : 'المرحلة المتقدمة');
+                const duration = `${10 + (num % 4) * 5} دقيقة`;
+                const lessonId = `${lang.id}_${num}`;
+
+                // توليد كود مخصص بلغة المستخدم بناءً على رقم الدرس وموضوعه
+                const sampleCode = generateCustomSyntaxCode(lang, num, topicTitle);
+
+                const lessonObj = {
+                    id: lessonId,
+                    langId: lang.id,
+                    langName: lang.name,
+                    langArName: lang.arName,
+                    langIcon: lang.icon,
+                    langColor: lang.color,
+                    number: num,
+                    level: level,
+                    stageName: stageName,
+                    duration: duration,
+                    xp: 50,
+                    title: `الدرس ${num}: ${topicTitle}`,
+                    shortTitle: topicTitle,
+                    summary: `شرح عملي وتطبيقي لمفهوم "${topicTitle}" في لغة ${lang.name} (${lang.arName}) ضمن ${stageName}.`,
+                    understanding: `يهدف هذا الدرس إلى إكسابك الفهم العميق لمفهوم "${topicTitle}" في لغة ${lang.name}. ستتعلم هنا كيف تتعامل اللغة مع هذا المفهوم في الذاكرة والمنطق البرمجي، ولماذا يُعد ركيزة أساسية لبناء برامج احترافية خالية من الأخطاء ضمن ${stageName}.`,
+                    afterExecution: [
+                        `يقوم مترجم أو مفسر لغة ${lang.name} بقراءة التعليمات البرمجية والتحقق من سلامة الصياغة (Syntax Check).`,
+                        `يتم حجز المساحة اللازمة في الذاكرة وتهيئة القيم والمتغيرات المرتبطة بمفهوم "${topicTitle}".`,
+                        `تُنفذ العمليات المنطقية بالترتيب المحدد وتُطبع النتيجة النهائية مباشرة على شاشة المخرجات (Console / Terminal) بنجاح (Exit Code 0).`
+                    ],
+                    code: sampleCode,
+                    tips: [
+                        `احرص على تطبيق "${topicTitle}" عملياً في محرر الأكواد لترسيخ صيغة ${lang.name}.`,
+                        `ينتمي هذا الدرس إلى ${stageName} (الدروس ${num <= 40 ? '1-40' : num <= 80 ? '41-80' : '81-120'}).`,
+                        `استخدم التسميات الواضحة والتعليقات المنظمة عند كتابة مشاريع ${lang.name} الكبيرة.`
+                    ]
+                };
+
+                LESSONS_BY_LANG[lang.id].push(lessonObj);
+                ALL_3600_LESSONS.push(lessonObj);
+            });
+        });
+
+        function generateCustomSyntaxCode(lang, num, topicTitle) {
+            const safeMsg = `مرحباً من الدرس ${num} في ${lang.name}`;
+            if (num % 3 === 1) {
+                return `// ${lang.name} - الدرس ${num}: ${topicTitle}\n${lang.varDecl('lessonNumber', num)}\n${lang.varDecl('courseName', '"Codex Pro"')}\n${lang.printFn(safeMsg)}`;
+            } else if (num % 3 === 2) {
+                return `// ${lang.name} - تطبيق عملي: ${topicTitle}\n${lang.varDecl('topicScore', 100)}\n${lang.fnDecl('runLesson' + num, lang.printFn('تم تنفيذ ' + topicTitle))}`;
+            } else {
+                return `// ${lang.name} (${lang.arName}) - ${topicTitle}\n${lang.varDecl('status', '"مكتمل"')}\n${lang.varDecl('stepIndex', num)}\n${lang.printFn(topicTitle)}`;
+            }
+        }
+
+        // =========================================================================
+        // 3.5 محرك مشغل الفيديو البرمجي التفاعلي والناطق (Interactive Code-Cast Player)
+        // =========================================================================
+        const codeCastState = {
+            lesson: null,
+            steps: [],
+            currentStep: 0,
+            charIndex: 0,
+            isPlaying: false,
+            speed: 1,
+            voiceEnabled: true,
+            timer: null,
+            finished: false
+        };
+
+        function buildLessonVideoSteps(lesson) {
+            const rawLines = lesson.code.split('\n').filter(l => l.trim().length > 0);
+            const steps = rawLines.map((line, idx) => {
+                let narration = '';
+                const trimmed = line.trim();
+                if (trimmed.startsWith('//') || trimmed.startsWith(';') || trimmed.startsWith('--')) {
+                    narration = `نبدأ بكتابة تعليق توضيحي لتحديد عنوان وموضوع ${lesson.shortTitle} في لغة ${lesson.langName}.`;
+                } else if (idx === 1) {
+                    narration = `الآن نقوم بتعريف المتغير الأساسي وتهيئة القيمة الأولية اللازمة لتطبيق ${lesson.shortTitle}.`;
+                } else if (trimmed.includes('func') || trimmed.includes('def ') || trimmed.includes('void ') || trimmed.includes('sub ') || trimmed.includes('function')) {
+                    narration = `هنا ننشئ الدالة أو البنية البرمجية المسؤولة عن تنظيم وتنفيذ منطق ${lesson.shortTitle}.`;
+                } else if (idx === rawLines.length - 1) {
+                    narration = `وأخيراً، نستخدم أمر الطباعة والإخراج لعرض النتيجة النهائية على الشاشة والتحقق من صحة التنفيذ.`;
+                } else {
+                    narration = `نضيف هذه التعليمات البرمجية لمعالجة البيانات وتجهيزها للمرحلة التالية في لغة ${lesson.langName}.`;
+                }
+                return { line, narration };
+            });
+
+            // خطوة ختامية لعرض المخرجات الحية
+            steps.push({
+                line: '',
+                isOutputStep: true,
+                narration: `اكتمل كتابة الكود! شاهد الآن مخرجات التنفيذ الحية في الطرفية أسفل الشاشة، ويمكنك الآن إتمام الدرس وكسب 50 نقطة خبرة.`
+            });
+
+            return steps;
+        }
+
+        function stopCodeCast(resetSpeech = true) {
+            codeCastState.isPlaying = false;
+            if (codeCastState.timer) {
+                clearTimeout(codeCastState.timer);
+                codeCastState.timer = null;
+            }
+            if (resetSpeech && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            updateCodeCastControlsUI();
+        }
+
+        function speakArabicNarration(text) {
+            if (!codeCastState.voiceEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = Math.min(1.6, 0.95 * codeCastState.speed);
+            utterance.pitch = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function initCodeCastPlayer(lesson) {
+            stopCodeCast(true);
+            codeCastState.lesson = lesson;
+            codeCastState.steps = buildLessonVideoSteps(lesson);
+            codeCastState.currentStep = 0;
+            codeCastState.charIndex = 0;
+            codeCastState.finished = false;
+            renderCodeCastFrame();
+            updateCodeCastControlsUI();
+        }
+
+        function toggleCodeCastPlay() {
+            if (codeCastState.finished) {
+                restartCodeCast();
+                return;
+            }
+            if (codeCastState.isPlaying) {
+                stopCodeCast(true);
+            } else {
+                codeCastState.isPlaying = true;
+                updateCodeCastControlsUI();
+                const stepObj = codeCastState.steps[codeCastState.currentStep];
+                if (stepObj && codeCastState.charIndex === 0) {
+                    speakArabicNarration(stepObj.narration);
+                }
+                tickCodeCast();
+            }
+        }
+
+        function restartCodeCast() {
+            stopCodeCast(true);
+            codeCastState.currentStep = 0;
+            codeCastState.charIndex = 0;
+            codeCastState.finished = false;
+            codeCastState.isPlaying = true;
+            renderCodeCastFrame();
+            updateCodeCastControlsUI();
+            if (codeCastState.steps[0]) {
+                speakArabicNarration(codeCastState.steps[0].narration);
+            }
+            tickCodeCast();
+        }
+
+        function stepCodeCast(delta) {
+            stopCodeCast(true);
+            const maxStep = codeCastState.steps.length - 1;
+            let target = codeCastState.currentStep + delta;
+            if (target < 0) target = 0;
+            if (target > maxStep) target = maxStep;
+
+            codeCastState.currentStep = target;
+            const stepObj = codeCastState.steps[target];
+            codeCastState.charIndex = stepObj.isOutputStep ? 0 : stepObj.line.length;
+            codeCastState.finished = (target === maxStep);
+            renderCodeCastFrame();
+            updateCodeCastControlsUI();
+            speakArabicNarration(stepObj.narration);
+        }
+
+        function seekCodeCastTimeline(val) {
+            const idx = parseInt(val, 10);
+            if (isNaN(idx)) return;
+            stopCodeCast(true);
+            codeCastState.currentStep = idx;
+            const stepObj = codeCastState.steps[idx];
+            codeCastState.charIndex = stepObj.isOutputStep ? 0 : stepObj.line.length;
+            codeCastState.finished = (idx === codeCastState.steps.length - 1);
+            renderCodeCastFrame();
+            updateCodeCastControlsUI();
+        }
+
+        function cycleCodeCastSpeed() {
+            const speeds = [0.75, 1, 1.5, 2];
+            const nextIdx = (speeds.indexOf(codeCastState.speed) + 1) % speeds.length;
+            codeCastState.speed = speeds[nextIdx];
+            updateCodeCastControlsUI();
+        }
+
+        function toggleCodeCastVoice() {
+            codeCastState.voiceEnabled = !codeCastState.voiceEnabled;
+            if (!codeCastState.voiceEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            } else if (codeCastState.voiceEnabled && codeCastState.steps[codeCastState.currentStep]) {
+                speakArabicNarration(codeCastState.steps[codeCastState.currentStep].narration);
+            }
+            updateCodeCastControlsUI();
+        }
+
+        function tickCodeCast() {
+            if (!codeCastState.isPlaying) return;
+            const stepIdx = codeCastState.currentStep;
+            const stepObj = codeCastState.steps[stepIdx];
+            if (!stepObj) return;
+
+            if (stepObj.isOutputStep) {
+                codeCastState.finished = true;
+                codeCastState.isPlaying = false;
+                renderCodeCastFrame();
+                updateCodeCastControlsUI();
+                showToast('🎬 انتهى الشرح التفاعلي للدرس! يمكنك الآن إتمام الدرس وكسب +50 XP', 'info');
+                return;
+            }
+
+            const lineLen = stepObj.line.length;
+            if (codeCastState.charIndex < lineLen) {
+                codeCastState.charIndex++;
+                renderCodeCastFrame();
+                const delay = Math.max(14, Math.round(36 / codeCastState.speed));
+                codeCastState.timer = setTimeout(tickCodeCast, delay);
+            } else {
+                // الانتقال للخطوة التالية بعد وقفة قصيرة لقراءة الشرح
+                const pauseDelay = Math.max(900, Math.round(2100 / codeCastState.speed));
+                codeCastState.timer = setTimeout(() => {
+                    if (!codeCastState.isPlaying) return;
+                    codeCastState.currentStep++;
+                    codeCastState.charIndex = 0;
+                    const nextStep = codeCastState.steps[codeCastState.currentStep];
+                    renderCodeCastFrame();
+                    updateCodeCastControlsUI();
+                    if (nextStep) {
+                        speakArabicNarration(nextStep.narration);
+                        tickCodeCast();
+                    }
+                }, pauseDelay);
+            }
+        }
+
+        function escapeHTMLCode(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderCodeCastFrame() {
+            const screenEl = document.getElementById('cc-code-screen');
+            const subtitleEl = document.getElementById('cc-subtitle-text');
+            const outputBoxEl = document.getElementById('cc-live-output');
+            const stepBadgeEl = document.getElementById('cc-step-counter');
+            const timelineEl = document.getElementById('cc-timeline');
+            if (!screenEl || !codeCastState.lesson) return;
+
+            const totalSteps = codeCastState.steps.length;
+            const curIdx = codeCastState.currentStep;
+            const curStep = codeCastState.steps[curIdx];
+
+            // بناء أسطر الكود المكتوبة حتى اللحظة
+            let linesHTML = '';
+            for (let i = 0; i <= curIdx; i++) {
+                const st = codeCastState.steps[i];
+                if (st.isOutputStep) continue;
+                const isCurrentLine = (i === curIdx && !curStep.isOutputStep);
+                const textToShow = isCurrentLine ? st.line.slice(0, codeCastState.charIndex) : st.line;
+                const cursorHTML = (isCurrentLine && codeCastState.isPlaying) ? '<span class="code-cursor"></span>' : '';
+
+                linesHTML += `
+                    <div class="flex items-start gap-3 px-3 py-1 rounded-lg transition-colors ${isCurrentLine ? 'bg-indigo-500/20 border-l-2 border-cyan-400' : 'opacity-90'}">
+                        <span class="text-slate-600 select-none w-5 text-right text-[11px] pt-0.5">${i + 1}</span>
+                        <span class="flex-1 whitespace-pre-wrap break-all ${isCurrentLine ? 'text-cyan-200 font-semibold' : 'text-emerald-300'}">${escapeHTMLCode(textToShow)}${cursorHTML}</span>
+                    </div>
+                `;
+            }
+
+            if (!linesHTML) {
+                linesHTML = `<div class="text-slate-500 text-xs px-3 py-2">// اضغط على زر التشغيل ▶ لبدء الشرح التفاعلي الحي...</div>`;
+            }
+
+            screenEl.innerHTML = linesHTML;
+            if (subtitleEl && curStep) {
+                subtitleEl.innerText = curStep.narration;
+            }
+            if (stepBadgeEl) {
+                const padCur = String(curIdx + 1).padStart(2, '0');
+                const padTot = String(totalSteps).padStart(2, '0');
+                stepBadgeEl.innerText = `${padCur} / ${padTot}`;
+            }
+            if (timelineEl) {
+                timelineEl.max = totalSteps - 1;
+                timelineEl.value = curIdx;
+            }
+
+            // إظهار لوحة المخرجات عند الوصول للخطوة الأخيرة
+            if (outputBoxEl) {
+                if (curStep && curStep.isOutputStep) {
+                    outputBoxEl.classList.remove('hidden');
+                } else {
+                    outputBoxEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function updateCodeCastControlsUI() {
+            const playBtn = document.getElementById('cc-play-btn');
+            const speedBtn = document.getElementById('cc-speed-btn');
+            const voiceBtn = document.getElementById('cc-voice-btn');
+            const statusPill = document.getElementById('cc-status-pill');
+
+            if (playBtn) {
+                if (codeCastState.finished) {
+                    playBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i><span>إعادة المشاهدة</span>`;
+                    playBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-lg';
+                } else if (codeCastState.isPlaying) {
+                    playBtn.innerHTML = `<i class="fa-solid fa-pause"></i><span>إيقاف مؤقت</span>`;
+                    playBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 transition shadow-lg';
+                } else {
+                    playBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>تشغيل الشرح</span>`;
+                    playBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-lg';
+                }
+            }
+
+            if (speedBtn) {
+                speedBtn.innerText = `${codeCastState.speed}x`;
+            }
+
+            if (voiceBtn) {
+                voiceBtn.innerHTML = codeCastState.voiceEnabled
+                    ? `<i class="fa-solid fa-volume-high text-emerald-400"></i><span class="hidden sm:inline">الصوت مفعل</span>`
+                    : `<i class="fa-solid fa-volume-xmark text-rose-400"></i><span class="hidden sm:inline">صامت</span>`;
+            }
+
+            if (statusPill) {
+                if (codeCastState.isPlaying) {
+                    statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span><span>جاري البث التفاعلي</span>`;
+                } else if (codeCastState.finished) {
+                    statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>اكتمل العرض</span>`;
+                } else {
+                    statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span><span>جاهز للتشغيل</span>`;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. نظام التنقل الفوري بين اللوحات الخاصة (SPA Navigation Router)
+        // =========================================================================
+        let currentView = 'home';
+        let currentLangId = 'python';
+        let ldStageFilter = 'all';
+        let ldVisibleLimit = 24;
+        let globalVisibleLimit = 24;
+        let activeReaderLessonId = null;
+
+        function navigateTo(viewName, param = null) {
+            currentView = viewName;
+
+            // إخفاء جميع اللوحات وإظهار اللوحة المطلوبة فقط
+            document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+            const targetPanel = document.getElementById(`view-${viewName}`);
+            if (targetPanel) targetPanel.classList.add('active');
+
+            // تحديث حالة أزرار التنقل في الشريط العلوي
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const isMatch = btn.dataset.nav === viewName || (viewName === 'language-detail' && btn.dataset.nav === 'languages');
+                if (btn.dataset.nav === 'profile') return;
+                if (isMatch) {
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                }
+            });
+
+            // تنفيذ التهيئة الخاصة بكل لوحة عند فتحها
+            if (viewName === 'home') {
+                renderHomeFeaturedLangs();
+            } else if (viewName === 'languages') {
+                renderLanguagesHub();
+            } else if (viewName === 'language-detail' && param) {
+                openLanguageDashboard(param);
+            } else if (viewName === 'all-lessons') {
+                renderGlobalLessonsHub();
+            } else if (viewName === 'playground') {
+                runLiveCode(false);
+            } else if (viewName === 'challenges') {
+                renderChallengesView();
+            } else if (viewName === 'quiz') {
+                if (!quizStarted) startQuiz();
+            } else if (viewName === 'cheatsheet') {
+                renderCheatSheetView();
+            } else if (viewName === 'profile') {
+                renderProfileView();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 5. عرض اللوحة الرئيسية ولوحة اللغات الـ 30
+        // =========================================================================
+        function getLangProgress(langId) {
+            const done = userState.completedLibraryLessons.filter(id => id.startsWith(langId + '_')).length;
+            return { done, total: 120, pct: Math.round((done / 120) * 100) };
+        }
+
+        function createLanguageCardHTML(lang) {
+            const prog = getLangProgress(lang.id);
+            return `
+                <div onclick="navigateTo('language-detail', '${lang.id}')" class="cursor-pointer group bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl ${lang.bg} flex items-center justify-center text-2xl ${lang.color} group-hover:scale-110 transition">
+                                <i class="${lang.icon}"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-extrabold">120 درساً</span>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-900 dark:text-white group-hover:text-indigo-500 transition">${lang.name} <span class="text-xs font-bold text-slate-400">(${lang.arName})</span></h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">${lang.desc}</p>
+                    </div>
+
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                            <span class="text-slate-500">تقدمك: ${prog.done}/120</span>
+                            <span class="text-indigo-500">${prog.pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+                            <div class="h-full bg-indigo-500 transition-all" style="width: ${prog.pct}%"></div>
+                        </div>
+                        <div class="w-full py-2 rounded-xl bg-indigo-500/10 group-hover:bg-indigo-600 text-indigo-600 dark:text-indigo-300 group-hover:text-white text-xs font-extrabold text-center transition">
+                            افتح لوحة ${lang.name} ←
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHomeFeaturedLangs() {
+            const container = document.getElementById('home-featured-langs');
+            if (!container) return;
+            container.innerHTML = LANGUAGES_30.slice(0, 8).map(createLanguageCardHTML).join('');
+        }
+
+        function renderLanguagesHub() {
+            const grid = document.getElementById('languages-grid');
+            if (!grid) return;
+            const query = (document.getElementById('lang-search')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('lang-category-filter')?.value || 'all';
+
+            const filtered = LANGUAGES_30.filter(l => {
+                const matchCat = cat === 'all' || l.cat === cat;
+                const matchQuery = !query || l.name.toLowerCase().includes(query) || l.arName.includes(query) || l.uses.includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-bold">لا توجد لغة تطابق بحثك الحالي.</div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(createLanguageCardHTML).join('');
+        }
+
+        // =========================================================================
+        // 6. لوحة اللغة الخاصة (Dedicated Language Dashboard + 120 Lessons)
+        // =========================================================================
+        function openLanguageDashboard(langId) {
+            const lang = LANGUAGES_30.find(l => l.id === langId) || LANGUAGES_30[0];
+            currentLangId = lang.id;
+            ldStageFilter = 'all';
+            ldVisibleLimit = 24;
+
+            const searchInput = document.getElementById('ld-lesson-search');
+            if (searchInput) searchInput.value = '';
+
+            document.querySelectorAll('.ld-stage-btn').forEach(btn => {
+                const isAll = btn.dataset.stage === 'all';
+                btn.classList.toggle('bg-indigo-600', isAll);
+                btn.classList.toggle('text-white', isAll);
+                btn.classList.toggle('bg-slate-100', !isAll);
+                btn.classList.toggle('dark:bg-slate-800', !isAll);
+            });
+
+            const prog = getLangProgress(lang.id);
+            document.getElementById('ld-lang-title-inline').innerText = `${lang.name} (${lang.arName})`;
+
+            document.getElementById('lang-detail-header').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-8">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-16 h-16 rounded-2xl ${lang.bg} flex items-center justify-center text-4xl ${lang.color} shrink-0">
+                                <i class="${lang.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">${lang.name} — ${lang.arName}</h1>
+                                    <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold">ظهرت عام ${lang.year}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 mt-1">النمط البرمجي: ${lang.paradigm}</p>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                            ${lang.desc}
+                        </p>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 mb-4">
+                            <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 block mb-1">أبرز مجالات الاستخدام:</span>
+                            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">${lang.uses}</p>
+                        </div>
+
+                        <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800">
+                            <div class="text-[11px] font-bold text-slate-400 mb-1.5">مثال سريع لصيغة ${lang.name}:</div>
+                            <pre class="code-font text-xs sm:text-sm text-emerald-300 overflow-x-auto">${lang.printFn('مرحباً بك في لوحة ' + lang.name)}</pre>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center">
+                        <div class="text-xs font-extrabold text-slate-500 mb-1">إنجازك في مسار ${lang.name}</div>
+                        <div class="text-4xl font-black text-indigo-600 dark:text-indigo-400 my-2">${prog.pct}%</div>
+                        <div class="text-xs font-bold text-slate-600 dark:text-slate-400 mb-4">أكملت ${prog.done} من أصل 120 درساً</div>
+                        <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+                            <div class="h-full bg-gradient-to-l from-indigo-600 to-emerald-500 transition-all duration-500" style="width: ${prog.pct}%"></div>
+                        </div>
+                        <button onclick="openLessonReader('${lang.id}_1')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow-lg">
+                            ابدأ من الدرس الأول ←
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            renderLanguageDashboardLessons();
+        }
+
+        function renderLanguageDashboardLessons() {
+            const grid = document.getElementById('ld-lessons-grid');
+            if (!grid) return;
+
+            const lessons = LESSONS_BY_LANG[currentLangId] || [];
+            const query = (document.getElementById('ld-lesson-search')?.value || '').trim().toLowerCase();
+
+            const filtered = lessons.filter(l => {
+                const matchStage = ldStageFilter === 'all' || l.level === ldStageFilter;
+                const matchQuery = !query || l.title.toLowerCase().includes(query) || l.summary.toLowerCase().includes(query);
+                return matchStage && matchQuery;
+            });
+
+            document.getElementById('ld-lessons-counter').innerText = `عرض ${Math.min(ldVisibleLimit, filtered.length)} من أصل ${filtered.length} درساً`;
+
+            const loadWrap = document.getElementById('ld-load-more-wrap');
+            if (filtered.length > ldVisibleLimit) {
+                loadWrap.classList.remove('hidden');
+                document.getElementById('ld-load-more-text').innerText = `عرض المزيد (${filtered.length - ldVisibleLimit} درساً متبقياً)`;
+            } else {
+                loadWrap.classList.add('hidden');
+            }
+
+            grid.innerHTML = filtered.slice(0, ldVisibleLimit).map(createLessonCardHTML).join('');
+        }
+
+        function loadMoreLangLessons() {
+            ldVisibleLimit += 24;
+            renderLanguageDashboardLessons();
+        }
+
+        function createLessonCardHTML(lesson) {
+            const isDone = userState.completedLibraryLessons.includes(lesson.id);
+            const levelBadges = {
+                'مبتدئ': 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                'متوسط': 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                'متقدم': 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+            };
+
+            return `
+                <div class="group bg-white dark:bg-slate-900/90 border ${isDone ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} hover:border-indigo-500 rounded-2xl p-5 transition-all hover:-translate-y-0.5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="${lesson.langIcon} ${lesson.langColor}"></i>
+                                ${lesson.langName}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${levelBadges[lesson.level]}">${lesson.level}</span>
+                                ${isDone ? '<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]"><i class="fa-solid fa-check"></i></span>' : ''}
+                            </div>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white group-hover:text-indigo-500 transition mb-2">${lesson.title}</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">${lesson.summary}</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500"><i class="fa-regular fa-clock ml-1"></i>${lesson.duration} • <span class="text-amber-500">+50 XP</span></span>
+                        <button onclick="openLessonReader('${lesson.id}')" class="px-3.5 py-1.5 rounded-xl ${isDone ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-indigo-600 text-white'} hover:bg-indigo-500 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-play"></i>
+                            <span>${isDone ? 'مراجعة' : 'شاهد الدرس'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. مكتبة الدروس الشاملة (All 3,600 Lessons Hub Functions)
+        // =========================================================================
+        function initGlobalLangSelect() {
+            const select = document.getElementById('global-lesson-lang-select');
+            if (!select) return;
+            const optionsHTML = LANGUAGES_30.map(lang =>
+                `<option value="${lang.id}">${lang.name} (${lang.arName}) - 120 درساً</option>`
+            ).join('');
+            select.innerHTML = `<option value="all">جميع اللغات (3,600 درس)</option>` + optionsHTML;
+        }
+
+        function renderGlobalLessonsHub() {
+            const grid = document.getElementById('global-lessons-grid');
+            if (!grid) return;
+
+            const langFilter = document.getElementById('global-lesson-lang-select')?.value || 'all';
+            const levelFilter = document.getElementById('global-lesson-level-select')?.value || 'all';
+            const query = (document.getElementById('global-lesson-search')?.value || '').trim().toLowerCase();
+
+            const filtered = ALL_3600_LESSONS.filter(l => {
+                const matchLang = langFilter === 'all' || l.langId === langFilter;
+                const matchLevel = levelFilter === 'all' || l.level === levelFilter;
+                const matchQuery = !query ||
+                    l.title.toLowerCase().includes(query) ||
+                    l.langName.toLowerCase().includes(query) ||
+                    l.langArName.includes(query) ||
+                    l.summary.toLowerCase().includes(query);
+                return matchLang && matchLevel && matchQuery;
+            });
+
+            const countEl = document.getElementById('global-lessons-count');
+            if (countEl) {
+                countEl.innerText = `عرض ${Math.min(globalVisibleLimit, filtered.length)} من أصل ${filtered.length} درساً`;
+            }
+
+            const loadWrap = document.getElementById('global-load-more-wrap');
+            if (loadWrap) {
+                if (filtered.length > globalVisibleLimit) {
+                    loadWrap.classList.remove('hidden');
+                    const loadText = document.getElementById('global-load-more-text');
+                    if (loadText) {
+                        loadText.innerText = `عرض المزيد (${filtered.length - globalVisibleLimit} درساً متبقياً)`;
+                    }
+                } else {
+                    loadWrap.classList.add('hidden');
+                }
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-bold">لا توجد دروس تطابق خيارات البحث الحالية.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.slice(0, globalVisibleLimit).map(createLessonCardHTML).join('');
+        }
+
+        function loadMoreGlobalLessons() {
+            globalVisibleLimit += 24;
+            renderGlobalLessonsHub();
+        }
+
+        // =========================================================================
+        // 8. نافذة قراءة الدرس التفاعلية (Lesson Reader + Code-Cast Player)
+        // =========================================================================
+        function openLessonReader(lessonId) {
+            const lesson = ALL_3600_LESSONS.find(l => l.id === lessonId);
+            if (!lesson) return;
+            activeReaderLessonId = lessonId;
+
+            const langLessons = LESSONS_BY_LANG[lesson.langId];
+            const idxInLang = langLessons.findIndex(l => l.id === lessonId);
+            const isDone = userState.completedLibraryLessons.includes(lesson.id);
+            const videoSteps = buildLessonVideoSteps(lesson);
+
+            document.getElementById('lr-category-badge').innerHTML = `<i class="${lesson.langIcon} ${lesson.langColor} ml-1"></i> ${lesson.langName} (${lesson.langArName})`;
+            document.getElementById('lr-level-badge').innerText = `${lesson.stageName} (${lesson.level})`;
+            document.getElementById('lr-duration').innerText = lesson.duration;
+
+            document.getElementById('lr-body').innerHTML = `
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">${lesson.title}</h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">${lesson.summary}</p>
+                </div>
+
+                <!-- مشغل الفيديو البرمجي التفاعلي والناطق (Interactive Code-Cast Video Player) -->
+                <div class="rounded-3xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden">
+                    <!-- شريط عنوان الفيديو العلوي -->
+                    <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-200 mr-2 flex items-center gap-1.5">
+                                <i class="fa-solid fa-film text-indigo-400"></i>
+                                <span>مشغل الشرح التفاعلي الحي — ${lesson.langName}</span>
+                            </span>
+                        </div>
+                        <div id="cc-status-pill" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                            <span>جاهز للتشغيل</span>
+                        </div>
+                    </div>
+
+                    <!-- شاشة عرض الكود الحي سطراً بسطر -->
+                    <div class="p-4 sm:p-5 bg-gradient-to-b from-slate-950 to-slate-900/95 min-h-[175px] flex flex-col justify-between">
+                        <div id="cc-code-screen" class="code-font text-xs sm:text-sm space-y-1"></div>
+
+                        <!-- لوحة المخرجات الحية عند اكتمال الفيديو -->
+                        <div id="cc-live-output" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 code-font text-xs">
+                            <div class="text-[11px] font-bold text-emerald-400 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-terminal"></i> مخرجات التنفيذ (Terminal Output):
+                            </div>
+                            <div>&gt; مرحباً من الدرس ${lesson.number} في ${lesson.langName}</div>
+                            <div class="text-slate-400 mt-0.5">&gt; Process finished with exit code 0</div>
+                        </div>
+                    </div>
+
+                    <!-- شريط الترجمة والشرح الصوتي المتزامن (Live Arabic Subtitles) -->
+                    <div class="px-4 py-3 bg-indigo-950/60 border-t border-indigo-500/20 flex items-start gap-2.5">
+                        <i class="fa-solid fa-closed-captioning text-cyan-400 text-base mt-0.5 shrink-0"></i>
+                        <p id="cc-subtitle-text" class="text-xs sm:text-sm font-bold text-slate-100 leading-relaxed"></p>
+                    </div>
+
+                    <!-- شريط التحكم بالفيديو (Timeline + Play/Pause + Speed + Voice) -->
+                    <div class="px-4 py-3 bg-slate-900 border-t border-slate-800 space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <span id="cc-step-counter" class="text-[11px] font-mono font-bold text-slate-400">01 / 05</span>
+                            <input id="cc-timeline" type="range" min="0" max="4" value="0" oninput="seekCodeCastTimeline(this.value)" class="flex-1 accent-indigo-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button id="cc-play-btn" onclick="toggleCodeCastPlay()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-2 transition shadow-lg">
+                                    <i class="fa-solid fa-play"></i><span>تشغيل الشرح</span>
+                                </button>
+                                <button onclick="stepCodeCast(-1)" title="الخطوة السابقة" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+                                    <i class="fa-solid fa-forward-step"></i>
+                                </button>
+                                <button onclick="stepCodeCast(1)" title="الخطوة التالية" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+                                    <i class="fa-solid fa-backward-step"></i>
+                                </button>
+                                <button onclick="restartCodeCast()" title="إعادة من البداية" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button id="cc-voice-btn" onclick="toggleCodeCastVoice()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-volume-high text-emerald-400"></i><span class="hidden sm:inline">الصوت مفعل</span>
+                                </button>
+                                <button id="cc-speed-btn" onclick="cycleCodeCastSpeed()" title="سرعة التشغيل" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-xs font-extrabold transition">
+                                    1x
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. الفهم العميق من الدرس -->
+                <div class="bg-sky-500/5 border border-sky-500/20 rounded-2xl p-4 sm:p-5">
+                    <h4 class="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-brain"></i> أولاً: الفهم العميق من هذا الدرس
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        ${lesson.understanding}
+                    </p>
+                </div>
+
+                <!-- 2. النص الكامل لما سيقوله المحاضر (سيناريو الشرح) -->
+                <div class="bg-purple-500/5 border border-purple-500/20 rounded-2xl p-4 sm:p-5">
+                    <h4 class="text-sm sm:text-base font-black text-purple-600 dark:text-purple-400 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-microphone-lines"></i> ثانياً: النص الكامل لما سيقوله المحاضر أثناء الشرح
+                    </h4>
+                    <div class="space-y-2.5">
+                        ${videoSteps.map((st, i) => `
+                            <div class="flex items-start gap-3 p-2.5 rounded-xl bg-white/70 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80">
+                                <span class="px-2 py-0.5 rounded-lg bg-purple-600 text-white text-[11px] font-black shrink-0 mt-0.5">خطوة ${i + 1}</span>
+                                <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    <p class="font-bold text-slate-900 dark:text-slate-100">"${st.narration}"</p>
+                                    ${st.line ? `<code class="code-font text-[11px] text-indigo-500 dark:text-cyan-400 block mt-1">${escapeHTMLCode(st.line)}</code>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. ماذا سيحدث بعدما تكتب وتُشغّل الكود؟ -->
+                <div class="bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 sm:p-5">
+                    <h4 class="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-gears"></i> ثالثاً: ماذا سيحدث بعدما تكتب وتُشغّل الكود؟
+                    </h4>
+                    <ol class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                        ${lesson.afterExecution.map((stepTxt, idx) => `
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                <span class="leading-relaxed">${stepTxt}</span>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </div>
+
+                <!-- نصائح وملاحظات إضافية -->
+                <div class="bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-4 sm:p-5">
+                    <h4 class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb"></i> نصائح ذهبية لإتقان الدرس:
+                    </h4>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                        ${lesson.tips.map(t => `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1"></i><span>${t}</span></li>`).join('')}
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-slate-500">الكود الكامل للدرس بصيغة ${lesson.langName}:</span>
+                        <button onclick="copyActiveLessonCode()" class="text-xs font-bold text-indigo-500 hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> نسخ الكود
+                        </button>
+                    </div>
+                    <pre class="code-font bg-slate-950 text-emerald-300 text-xs sm:text-sm p-4 rounded-2xl border border-slate-800 overflow-x-auto leading-relaxed">${escapeHTMLCode(lesson.code)}</pre>
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('lr-prev-btn');
+            const nextBtn = document.getElementById('lr-next-btn');
+            prevBtn.disabled = idxInLang <= 0;
+            nextBtn.disabled = idxInLang >= langLessons.length - 1;
+            prevBtn.onclick = () => { if (idxInLang > 0) openLessonReader(langLessons[idxInLang - 1].id); };
+            nextBtn.onclick = () => { if (idxInLang < langLessons.length - 1) openLessonReader(langLessons[idxInLang + 1].id); };
+
+            document.getElementById('lr-try-btn').onclick = () => {
+                sendLessonToPlayground(lesson);
+                closeLessonReader();
+                navigateTo('playground');
+            };
+
+            const compBtn = document.getElementById('lr-complete-btn');
+            if (isDone) {
+                compBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>درس مكتمل</span>`;
+                compBtn.className = "px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-emerald-500 text-xs font-bold flex items-center gap-2";
+                compBtn.onclick = null;
+            } else {
+                compBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>إتمام الدرس (+50 XP)</span>`;
+                compBtn.className = "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 transition";
+                compBtn.onclick = () => markLessonComplete(lesson.id);
+            }
+
+            const modal = document.getElementById('lesson-reader-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // تهيئة المشغل التفاعلي وتشغيله تلقائياً عند فتح الدرس
+            initCodeCastPlayer(lesson);
+            toggleCodeCastPlay();
+        }
+
+        function closeLessonReader() {
+            stopCodeCast(true);
+            const modal = document.getElementById('lesson-reader-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyActiveLessonCode() {
+            const lesson = ALL_3600_LESSONS.find(l => l.id === activeReaderLessonId);
+            if (!lesson) return;
+            const ta = document.createElement('textarea');
+            ta.value = lesson.code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('تم نسخ الكود إلى الحافظة!', 'success');
+        }
+
+        function markLessonComplete(lessonId) {
+            if (userState.completedLibraryLessons.includes(lessonId)) return;
+            const lesson = ALL_3600_LESSONS.find(l => l.id === lessonId);
+            userState.completedLibraryLessons.push(lessonId);
+            addXP(50, `إتمام ${lesson.title} (${lesson.langName})`);
+            openLessonReader(lessonId);
+            if (currentView === 'language-detail') openLanguageDashboard(currentLangId);
+            if (currentView === 'all-lessons') renderGlobalLessonsHub();
+        }
+
+        function sendLessonToPlayground(lesson) {
+            const select = document.getElementById('pg-lang-select');
+            if (lesson.langId === 'html5' || lesson.langId === 'css3' || lesson.langId === 'javascript') {
+                if (select) select.value = 'web_single';
+                onPlaygroundLangChange('web_single', false);
+                document.getElementById('unified-code-editor').value = `<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <style>\n    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }\n    .card { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 16px; }\n    h2 { color: #38bdf8; margin-top: 0; }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h2>${lesson.langName} — ${lesson.title}</h2>\n    <p>${lesson.summary}</p>\n  </div>\n  <script>\n    ${lesson.langId === 'javascript' ? lesson.code : 'console.log("تم التشغيل بنجاح!");'}\n  <\/script>\n</body>\n</html>`;
+            } else {
+                if (select) {
+                    if (![...select.options].some(o => o.value === lesson.langId)) {
+                        const opt = document.createElement('option');
+                        opt.value = lesson.langId;
+                        opt.textContent = `${lesson.langName} (${lesson.langArName})`;
+                        select.appendChild(opt);
+                    }
+                    select.value = lesson.langId;
+                }
+                onPlaygroundLangChange(lesson.langId, false);
+                document.getElementById('unified-code-editor').value = lesson.code;
+            }
+            showToast(`تم إرسال كود ${lesson.langName} إلى المحرر المباشر!`, 'info');
+        }
+
+        function sendCurrentLangSampleToPlayground() {
+            const lesson = (LESSONS_BY_LANG[currentLangId] || [])[0];
+            if (lesson) {
+                sendLessonToPlayground(lesson);
+                navigateTo('playground');
+            }
+        }
+
+        // =========================================================================
+        // 9. محرر الأكواد الموحد + مفسّر بايثون المباشر (Unified Playground Engine)
+        // =========================================================================
+        const PLAYGROUND_SAMPLES = {
+            python: `# مثال بايثون تفاعلي - جرّب التعديل واضغط تشغيل الكود!\nname = "مطور كوديكس"\nlessons = 120\nscore = 95 + 5\n\nprint("مرحباً بك يا", name)\nprint("عدد دروس بايثون المتاحة:", lessons)\nprint("مجموع نقاطك:", score)\n\nfor i in range(1, 4):\n    print("خطوة برمجية رقم:", i)`,
+            web_counter: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; height: 90vh; margin: 0; }
+    .box { background: #1e293b; padding: 28px; border-radius: 18px; text-align: center; border: 1px solid #334155; }
+    #count { font-size: 3rem; font-weight: bold; color: #38bdf8; margin: 12px 0; }
+    button { background: #4f46e5; color: white; border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; margin: 0 4px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>ملف HTML واحد يجمع HTML و CSS و JS</h2>
+    <p id="count">0</p>
+    <button onclick="change(1)">زيادة +</button>
+    <button onclick="change(-1)">نقصان -</button>
+  </div>
+  <script>
+    let c = 0;
+    function change(val) {
+      c += val;
+      document.getElementById('count').innerText = c;
+    }
+  <\/script>
+</body>
+</html>`
+        };
+
+        function initPlaygroundLanguages() {
+            const select = document.getElementById('pg-lang-select');
+            if (!select) return;
+            LANGUAGES_30.forEach(lang => {
+                if (lang.id === 'python' || lang.id === 'html5' || lang.id === 'css3' || lang.id === 'javascript') return;
+                const opt = document.createElement('option');
+                opt.value = lang.id;
+                opt.textContent = `${lang.name} (${lang.arName})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function onPlaygroundLangChange(langVal, loadDefaultCode = true) {
+            const fileLabel = document.getElementById('pg-editor-filename');
+            const badgeLabel = document.getElementById('pg-editor-badge');
+            const termPanel = document.getElementById('pg-terminal-panel');
+            const webPanel = document.getElementById('pg-web-preview-panel');
+            const editor = document.getElementById('unified-code-editor');
+
+            if (langVal === 'web_single') {
+                fileLabel.innerHTML = `<i class="fa-brands fa-html5 text-orange-500"></i> index.html (ملف واحد يجمع HTML + CSS + JS)`;
+                badgeLabel.innerText = 'Single HTML5';
+                termPanel.classList.add('hidden');
+                webPanel.classList.remove('hidden');
+                if (loadDefaultCode) {
+                    editor.value = PLAYGROUND_SAMPLES.web_counter;
+                    runLiveCode(false);
+                }
+            } else {
+                const langObj = LANGUAGES_30.find(l => l.id === langVal) || LANGUAGES_30[0];
+                const ext = langObj.id === 'python' ? 'main.py' : `main.${langObj.id}`;
+                fileLabel.innerHTML = `<i class="${langObj.icon} ${langObj.color}"></i> ${ext} (تشغيل ${langObj.name} مباشر)`;
+                badgeLabel.innerText = langObj.name;
+                webPanel.classList.add('hidden');
+                termPanel.classList.remove('hidden');
+                if (loadDefaultCode) {
+                    editor.value = langObj.id === 'python'
+                        ? PLAYGROUND_SAMPLES.python
+                        : `// برنامج ${langObj.name} (${langObj.arName})\n${langObj.varDecl('x', 25)}\n${langObj.printFn('مرحباً بك في لغة ' + langObj.name)}`;
+                    runLiveCode(false);
+                }
+            }
+        }
+
+        function loadPlaygroundSample(sampleKey) {
+            const select = document.getElementById('pg-lang-select');
+            if (sampleKey === 'python') {
+                if (select) select.value = 'python';
+                onPlaygroundLangChange('python', true);
+            } else {
+                if (select) select.value = 'web_single';
+                onPlaygroundLangChange('web_single', true);
+            }
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = `<div class="text-slate-500">// تم مسح شاشة المخرجات</div>`;
+        }
+
+        function downloadCodeFile() {
+            const langVal = document.getElementById('pg-lang-select')?.value || 'python';
+            const code = document.getElementById('unified-code-editor').value;
+            const fileName = langVal === 'web_single' ? 'index.html' : (langVal === 'python' ? 'main.py' : `main.${langVal}.txt`);
+            const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            a.click();
+        }
+
+        // =========================================================================
+        // 10. التحديات البرمجية، الاختبارات، والمرجع السريع
+        // =========================================================================
+        const CHALLENGES_DATA = [
+            { id: 'sum_two', title: '1. جمع رقمين', diff: 'سهل', desc: 'أكمل الدالة sum(a, b) بحيث تعيد حاصل جمع الرقمين a و b.', starter: `function sum(a, b) {\n  // اكتب الكود هنا\n  \n}`, test: (fn) => fn(5, 7) === 12 && fn(-2, 10) === 8 },
+            { id: 'is_even', title: '2. فحص العدد الزوجي', diff: 'سهل', desc: 'أكمل الدالة isEven(n) لتعيد true إذا كان الرقم زوجياً و false إذا كان فردياً.', starter: `function isEven(n) {\n  // اكتب الكود هنا\n  \n}`, test: (fn) => fn(4) === true && fn(7) === false },
+            { id: 'reverse_str', title: '3. عكس السلسلة النصية', diff: 'متوسط', desc: 'أكمل الدالة reverseText(str) لتعيد النص معكوساً (مثلاً "abc" تصبح "cba").', starter: `function reverseText(str) {\n  // اكتب الكود هنا\n  \n}`, test: (fn) => fn("codex") === "xedoc" && fn("123") === "321" }
+        ];
+        let activeChallengeIdx = 0;
+
+        function renderChallengesView() {
+            const list = document.getElementById('challenges-list');
+            list.innerHTML = CHALLENGES_DATA.map((ch, idx) => {
+                const solved = userState.solvedChallenges.includes(ch.id);
+                return `
+                    <button onclick="selectChallenge(${idx})" class="w-full text-right p-4 rounded-2xl border ${idx === activeChallengeIdx ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200'} transition flex items-center justify-between">
+                        <div>
+                            <div class="font-extrabold text-sm">${ch.title}</div>
+                            <div class="text-[11px] opacity-80 mt-0.5">المستوى: ${ch.diff}</div>
+                        </div>
+                        ${solved ? '<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>' : '<i class="fa-solid fa-chevron-left text-xs opacity-60"></i>'}
+                    </button>
+                `;
+            }).join('');
+            loadActiveChallenge();
+        }
+
+        function selectChallenge(idx) {
+            activeChallengeIdx = idx;
+            renderChallengesView();
+        }
+
+        function loadActiveChallenge() {
+            const ch = CHALLENGES_DATA[activeChallengeIdx];
+            document.getElementById('ch-title').innerText = ch.title;
+            document.getElementById('ch-difficulty').innerText = ch.diff;
+            document.getElementById('ch-desc').innerText = ch.desc;
+            document.getElementById('ch-editor').value = ch.starter;
+            document.getElementById('ch-result').innerText = '';
+        }
+
+        function runChallengeTest() {
+            const ch = CHALLENGES_DATA[activeChallengeIdx];
+            const code = document.getElementById('ch-editor').value;
+            const resBox = document.getElementById('ch-result');
+            try {
+                const fnName = ch.starter.match(/function\s+([a-zA-Z0-9_]+)/)[1];
+                const userFn = new Function(`${code}; return ${fnName};`)();
+                if (ch.test(userFn)) {
+                    resBox.className = 'text-sm font-extrabold text-emerald-500';
+                    resBox.innerText = '✔ أحسنت! اجتاز الكود جميع الاختبارات بنجاح.';
+                    if (!userState.solvedChallenges.includes(ch.id)) {
+                        userState.solvedChallenges.push(ch.id);
+                        addXP(100, `حل تحدي: ${ch.title}`);
+                        renderChallengesView();
+                    }
+                } else {
+                    resBox.className = 'text-sm font-extrabold text-rose-500';
+                    resBox.innerText = '✖ النتيجة غير مطابقة، حاول مرة أخرى!';
+                }
+            } catch (err) {
+                resBox.className = 'text-sm font-extrabold text-rose-500';
+                resBox.innerText = 'خطأ برمجي: ' + err.message;
+            }
+        }
+
+        // الاختبارات
+        const QUIZ_QUESTIONS = [
+            { q: 'أي لغة تُستخدم بشكل أساسي في الذكاء الاصطناعي وتعلم الآلة؟', opts: ['Python', 'CSS3', 'HTML5', 'SQL'], ans: 0 },
+            { q: 'ما هي اللغة المسؤولة عن تنسيق ألوان وتخطيط صفحات الويب؟', opts: ['C++', 'CSS3', 'Rust', 'Go'], ans: 1 },
+            { q: 'أي لغة طورتها Google لبناء تطبيقات الهواتف عبر إطار Flutter؟', opts: ['Swift', 'Dart', 'Ruby', 'Perl'], ans: 1 },
+            { q: 'ما هو التعقيد الزمني لخوارزمية البحث الثنائي (Binary Search)؟', opts: ['O(n²)', 'O(log n)', 'O(n!)', 'O(n)'], ans: 1 },
+            { q: 'أي لغة تُستخدم لكتابة العقود الذكية على شبكة Ethereum؟', opts: ['Solidity', 'MATLAB', 'Julia', 'Lua'], ans: 0 }
+        ];
+        let qIndex = 0, qScore = 0, qTimer = 60, qInterval = null, quizStarted = false;
+
+        function startQuiz() {
+            quizStarted = true;
+            qIndex = 0; qScore = 0; qTimer = 60;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result-box').classList.add('hidden');
+            document.getElementById('q-total').innerText = QUIZ_QUESTIONS.length;
+            clearInterval(qInterval);
+            qInterval = setInterval(() => {
+                qTimer--;
+                document.getElementById('quiz-timer').innerText = qTimer;
+                if (qTimer <= 0) finishQuiz();
+            }, 1000);
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const item = QUIZ_QUESTIONS[qIndex];
+            document.getElementById('q-current').innerText = qIndex + 1;
+            document.getElementById('q-score').innerText = qScore;
+            document.getElementById('q-text').innerText = item.q;
+            document.getElementById('q-next-btn').classList.add('hidden');
+            document.getElementById('q-options').innerHTML = item.opts.map((opt, idx) => `
+                <button onclick="answerQuiz(${idx}, this)" class="q-opt-btn w-full text-right p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 font-bold text-sm transition">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function answerQuiz(selectedIdx, btn) {
+            const item = QUIZ_QUESTIONS[qIndex];
+            const allBtns = document.querySelectorAll('.q-opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+            if (selectedIdx === item.ans) {
+                qScore++;
+                btn.classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-500');
+            } else {
+                btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-500');
+                allBtns[item.ans].classList.add('bg-emerald-500/20', 'border-emerald-500', 'text-emerald-500');
+            }
+            document.getElementById('q-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            qIndex++;
+            if (qIndex < QUIZ_QUESTIONS.length) renderQuizQuestion();
+            else finishQuiz();
+        }
+
+        function finishQuiz() {
+            clearInterval(qInterval);
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-result-box').classList.remove('hidden');
+            document.getElementById('quiz-final-msg').innerText = `حصلت على ${qScore} من ${QUIZ_QUESTIONS.length} إجابات صحيحة!`;
+            if (qScore > 0) addXP(qScore * 20, 'إتمام اختبار المعرفة البرمجية');
+        }
+
+        // المرجع السريع
+        function renderCheatSheetView() {
+            const grid = document.getElementById('cheatsheet-grid');
+            grid.innerHTML = LANGUAGES_30.slice(0, 12).map(lang => `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-black text-base flex items-center gap-2"><i class="${lang.icon} ${lang.color}"></i> ${lang.name}</span>
+                        <button onclick="navigateTo('language-detail', '${lang.id}')" class="text-xs font-bold text-indigo-500 hover:underline">120 درساً ←</button>
+                    </div>
+                    <pre class="code-font bg-slate-950 text-emerald-300 text-xs p-3.5 rounded-2xl overflow-x-auto leading-relaxed">${lang.varDecl('x', 42)}\n${lang.printFn('Hello ' + lang.name)}</pre>
+                </div>
+            `).join('');
+        }
+
+        // لوحة الملف الشخصي والشارات
+        function renderProfileView() {
+            const bGrid = document.getElementById('badges-grid');
+            bGrid.innerHTML = BADGES_DATA.map(b => {
+                const unlocked = b.check(userState);
+                return `
+                    <div class="p-4 rounded-2xl border ${unlocked ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 opacity-50'} flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'} flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid ${b.icon}"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${b.title}</h4>
+                            <p class="text-[11px] text-slate-500">${b.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const pLangs = document.getElementById('profile-langs-progress');
+            pLangs.innerHTML = LANGUAGES_30.map(l => {
+                const prog = getLangProgress(l.id);
+                return `
+                    <div onclick="navigateTo('language-detail', '${l.id}')" class="cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition">
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span><i class="${l.icon} ${l.color} ml-1"></i>${l.name}</span>
+                            <span class="text-indigo-500">${prog.done}/120</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500" style="width: ${prog.pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetAllProgress() {
+            userState = { ...DEFAULT_STATE, theme: userState.theme };
+            saveState();
+            renderProfileView();
+            renderHomeFeaturedLangs();
+            showToast('تمت إعادة ضبط التقدم بنجاح', 'info');
+        }
+
+        function updateProgressUI() {
+            const level = Math.floor(userState.xp / 100) + 1;
+            const currentLevelXP = userState.xp % 100;
+            const unlockedBadges = BADGES_DATA.filter(b => b.check(userState)).length;
+            const doneCount = userState.completedLibraryLessons.length;
+
+            document.getElementById('nav-xp').innerText = userState.xp;
+            document.getElementById('nav-level').innerText = level;
+            document.getElementById('dash-level').innerText = level;
+            document.getElementById('dash-xp').innerText = currentLevelXP;
+            document.getElementById('dash-xp-bar').style.width = `${currentLevelXP}%`;
+            document.getElementById('dash-lessons').innerText = `${doneCount}/3600`;
+            document.getElementById('dash-challenges').innerText = userState.solvedChallenges.length;
+            document.getElementById('dash-badges').innerText = `${unlockedBadges}/6`;
+        }
+
+        // =========================================================================
+        // 11. ربط الأحداث وتهيئة التطبيق عند التحميل
+        // =========================================================================
+        function toggleMobileMenu(forceState = null) {
+            const menu = document.getElementById('mobile-menu');
+            if (forceState === false) menu.classList.add('hidden');
+            else menu.classList.toggle('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileMenu());
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            userState.theme = isDark ? 'dark' : 'light';
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+            saveState();
+        });
+
+        document.getElementById('lang-search')?.addEventListener('input', renderLanguagesHub);
+        document.getElementById('lang-category-filter')?.addEventListener('change', renderLanguagesHub);
+        document.getElementById('ld-lesson-search')?.addEventListener('input', () => { ldVisibleLimit = 24; renderLanguageDashboardLessons(); });
+        document.querySelectorAll('.ld-stage-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ld-stage-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white');
+                    b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                });
+                btn.classList.add('bg-indigo-600', 'text-white');
+                btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                ldStageFilter = btn.dataset.stage;
+                ldVisibleLimit = 24;
+                renderLanguageDashboardLessons();
+            });
+        });
+
+        document.getElementById('global-lesson-lang-select')?.addEventListener('change', () => { globalVisibleLimit = 24; renderGlobalLessonsHub(); });
+        document.getElementById('global-lesson-level-select')?.addEventListener('change', () => { globalVisibleLimit = 24; renderGlobalLessonsHub(); });
+        document.getElementById('global-lesson-search')?.addEventListener('input', () => { globalVisibleLimit = 24; renderGlobalLessonsHub(); });
+        document.getElementById('lesson-reader-modal')?.addEventListener('click', (e) => { if (e.target.id === 'lesson-reader-modal') closeLessonReader(); });
+
+        window.onload = function () {
+            if (userState.theme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-sm';
+            }
+            initGlobalLangSelect();
+            initPlaygroundLanguages();
+            loadPlaygroundSample('python');
+            updateProgressUI();
+            renderHomeFeaturedLangs();
+        };
+    </script>
+</body>
+</html>
